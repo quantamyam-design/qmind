@@ -446,6 +446,10 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <div><b>Link</b> — paste any URL, QMind files it</div>
 </div>
 <button class="btn btn-ghost btn-sm" style="margin-top:16px;width:100%" id="resetBtn">Reset to original 7 notes</button>
+<h4>Daily review</h4>
+<p style="font-size:13px;color:var(--muted);margin:0 0 9px">A second brain should resurface old ideas, not just store them.</p>
+<button class="btn btn-primary btn-sm" style="width:100%" id="resurfaceBtn">Resurface a note</button>
+<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0" id="reviewLine">Reviewed today: 0 notes</p>
 </aside>
 
 <div class="maincol">
@@ -490,6 +494,7 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <article class="feat"><h3>Graph View</h3><p>See how ideas connect. Your SQL notes link to your internship plan; your solar project links to your portfolio — the graph in the workspace above is live, not a picture.</p></article>
 <article class="feat"><h3>Instant Search</h3><p>Full-text search across titles, bodies and tags. The search at the top of the workspace filters as you type.</p></article>
 <article class="feat"><h3>Ask Your Brain</h3><p>Chat with your own notes. Ask “what's my Delhi plan?” and QMind answers from what you actually saved — try it in the workspace above.</p></article>
+<article class="feat"><h3>Daily Review</h3><p>A second brain should resurface ideas, not just store them. “Resurface a note” in the workspace sidebar pulls a random saved note back into view and keeps a count of what you reviewed today.</p></article>
 <article class="feat"><h3>Export &amp; Backup</h3><p>One click downloads your whole brain as clean JSON or readable Markdown, ready for Notion or Obsidian. A second brain you can't leave isn't yours.</p></article>
 </div>
 </section>
@@ -676,6 +681,22 @@ activeProject="All";activeTag="All";searchQ="";$("searchInput").value="";
 render();toast("Captured — it's in your brain, graph and search now.");
 if(scroll)$("demo").scrollIntoView({behavior:"smooth"});
 }
+/* Daily review — resurface a random note so old ideas get revisited */
+var LS_REVIEW="qmind_review_v2";
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function reviewState(){var v=lsGet(LS_REVIEW);if(!v||v.date!==todayStr())return{date:todayStr(),count:0};return v}
+function renderReview(){var s=reviewState();$("reviewLine").textContent="Reviewed today: "+s.count+(s.count===1?" note":" notes")}
+function resurfaceNote(){
+if(!notes.length){toast("No notes to resurface yet — capture one first.");return}
+var pool=notes.filter(function(n){return n.id!==selectedId});
+var pick=pool.length?pool[Math.floor(Math.random()*pool.length)]:notes[0];
+selectedId=pick.id;activeProject="All";activeTag="All";searchQ="";$("searchInput").value="";render();
+var s=reviewState();s.count++;lsSet(LS_REVIEW,s);renderReview();
+$("graphInfo").textContent="Resurfaced: “"+pick.title+"” — "+pick.project+" · #"+pick.tags.join(" #");
+var el=$("note-"+pick.id);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+toast("Resurfaced: “"+pick.title+"”");
+}
+$("resurfaceBtn").addEventListener("click",resurfaceNote);
 $("heroCapture").addEventListener("submit",function(e){e.preventDefault();addNote($("heroInput").value,$("heroProject").value,$("heroTags").value,true);$("heroInput").value="";$("heroTags").value=""});
 document.querySelectorAll("[data-fill]").forEach(function(b){b.addEventListener("click",function(){$("heroInput").value=b.getAttribute("data-fill");$("heroInput").focus()})});
 $("voiceBtn").addEventListener("click",function(){
@@ -735,6 +756,7 @@ $("loginForm").addEventListener("submit",function(e){e.preventDefault();var id=$
 $("logoutBtn").addEventListener("click",function(){lock();window.scrollTo(0,0);toast("Logged out — your notes stay saved in this browser.")});
 save();
 render();
+renderReview();
 </script>
 <script>
 /* Mobile menu: the nav collapses behind a Menu button on narrow screens */
