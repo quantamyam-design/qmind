@@ -8,6 +8,7 @@ Motion: nothing animates on load; state changes only, 140ms. Memorable element: 
 Hallmark run 8 (30 Nov 2026): hero tightened to one sentence, headings sentence case, middle-dot meta joins removed, notes are ruled index rows (no card-in-card), overflow-x:clip, dead free-badge CSS removed.
 Impeccable run 9 (30 Nov 2026): Operate polish — Ctrl/Cmd+Enter capture, / focuses search, saved links clickable in notes, actionable empty states, add-your-own to-dos, localStorage validation + quota warning, voice listening state, new-note flash.
 Run 10 (30 Nov 2026, UI/UX Pro Max): accessibility + touch + feedback — 44px targets on every button/nav/chip, scroll-padding under the frosted topbar, inline validation with aria-describedby on every form, focus traps + focus return on the login gate and modals, visible focus rings on capture fields and graph nodes, sub-12px text raised to 12px, reduced-motion respected in JS scrolling.
+Phase 2a (30 Nov 2026): reminders — weekly digest card, due-today/overdue lines, notify-on-open (no server push yet).
 Phase 1c (30 Nov 2026): PWA — manifest.json + sw.js (offline app shell) + icons, installable on Android/iOS, works offline after first visit.
 Phase 1b (30 Nov 2026): per-client export (notes + mentioning actions, Markdown + JSON) in the Export & Backup section.
 Phase 1 (30 Nov 2026): client workspace (clients list, add client, link notes, filter), meeting note template, due dates + Today view (All / Due today / Overdue) on the checklist. Logic for capture/search/graph/ask untouched.
@@ -127,6 +128,7 @@ Run 12 (30 Nov 2026, humanizer): copy pass — em-dash overload, not-X-but-Y con
   }
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:88px}
 body{margin:0;overflow-x:clip;font-family:var(--font-body);color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 /* A1 — animated mesh-gradient backdrop. Fixed blobs, blur applied once, only transform animates (no layout/paint jank on scroll). */
@@ -151,7 +153,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 .skip{position:absolute;left:16px;top:-60px;z-index:110;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;transition:top .14s}
 .skip:focus{top:12px}
 .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 
 /* Status strip — Zarf's black announcement bar, adapted: one line, never a sale */
 .status-strip{background:#2F5D3A;color:#FFFFFF;text-align:center;font-size:13.5px;font-weight:600;letter-spacing:.01em;padding:10px 16px;min-height:38px;display:flex;align-items:center;justify-content:center}
@@ -361,6 +362,10 @@ section.block{padding:64px 0}
 .progress i{display:block;height:100%;width:100%;background:var(--accent);border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
 #actionText{font-size:13.5px;color:var(--muted)}
 #dueSummary{font-size:13px;color:var(--muted);margin:8px 0 0}
+.digest{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13.5px;line-height:1.55}
+.digest b{font-weight:700}
+.digest .d-line{display:block;margin-top:2px}
+.digest .d-line:first-child{margin-top:0}
 .due-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .due-chip{font-size:12.5px;font-weight:600;border:1px solid var(--inner-border);background:var(--inner-bg);color:var(--body);border-radius:8px;padding:9px 12px;cursor:pointer;min-height:44px;transition:border-color .14s,color .14s}
 .due-chip:hover{border-color:var(--accent);color:var(--accent)}
@@ -400,7 +405,6 @@ footer{border-top:1px solid var(--line);padding:36px 0 42px;color:var(--muted);f
 .foot-bottom a:hover{color:var(--accent)}
 .toast{position:fixed;left:50%;right:auto;bottom:24px;top:auto;transform:translate(-50%,8px);background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);border:1px solid var(--glass-border);color:var(--ink);padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:min(480px,calc(100vw - 32px));text-align:left;box-shadow:var(--glass-highlight),var(--glass-shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast .toast-act{margin-left:10px}
 .toast .toast-act{margin-left:12px;font-weight:700;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:14px;vertical-align:middle}
 .toast .toast-act:hover{background:var(--ink);color:var(--bg)}
 .modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;padding:16px;z-index:100}
@@ -621,7 +625,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 <!-- DEMO -->
 <div class="demo-shell" id="demo">
 <div class="demo-head"><div><strong>Hritik's brain: live workspace</strong> &nbsp;<span class="sub">Add, edit, delete, filter and ask.</span></div>
-<div class="stats"><span>Notes <b id="statNotes">7</b></span><span>Projects <b>5</b></span><span>Tags &amp; links <b id="statLinks">14</b></span><span>Words <b id="statWords">0</b></span></div></div>
+<div class="stats"><span>Notes <b id="statNotes">7</b></span><span>Projects <b id="statProjects">5</b></span><span>Tags &amp; links <b id="statLinks">14</b></span><span>Words <b id="statWords">0</b></span></div></div>
 <div class="demo-grid">
 <aside class="side">
 <p class="side-label">Projects</p><div id="projList"></div>
@@ -703,7 +707,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 <div class="sec-head"><h2>How it works</h2><p>Five steps, repeated daily.</p></div>
 <div>
 <div class="step"><span class="n" aria-hidden="true">1.</span><div><h3>Capture</h3><p>Every idea, link and voice thought goes into the capture box the moment it appears, in under 3 seconds.</p></div></div>
-<div class="step"><span class="n" aria-hidden="true">2.</span><div><h3>Organise</h3><p>QMind files each capture into a project, extracts #tags, and links it to related notes in your graph. Tags cut across projects, so one note can live in Career and still show up under #sql. You never file anything by hand.</p></div></div>
+<div class="step"><span class="n" aria-hidden="true">2.</span><div><h3>Organise</h3><p>QMind files each capture into a project, extracts #tags, and links it to related notes in your graph. Tags cut across projects, so one note can live in Career and still show up under #sql. Pick a project in the capture box or leave the default — QMind files the rest itself.</p></div></div>
 <div class="step"><span class="n" aria-hidden="true">3.</span><div><h3>Find</h3><p>Instant search finds any note by word, tag or project, in seconds.</p></div></div>
 <div class="step"><span class="n" aria-hidden="true">4.</span><div><h3>Ask</h3><p>Ask Your Brain answers from your own saved notes. It does not search the web.</p></div></div>
 <div class="step"><span class="n" aria-hidden="true">5.</span><div><h3>Act</h3><p>Pick one saved note and turn it into a shipped action: an application sent, a skill practised, a page published. The Ideas to action list below is built from your notes, so acting means ticking off what you already saved.</p></div></div>
@@ -717,6 +721,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 <div class="progress" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="actionProg"><i id="actionBar" style="transform:scaleX(0)"></i></div>
 <p id="actionText"></p>
 <p id="dueSummary"></p>
+<div class="digest" id="weekDigest" aria-live="polite"></div>
+<button class="btn btn-ghost btn-sm" id="remindBtn" style="margin-top:10px" hidden>Enable reminders</button>
 <button class="btn btn-ghost btn-sm" id="resetActions">Reset checklist</button></div>
 <div class="due-filters" id="dueFilters" role="group" aria-label="Filter actions by due date"></div>
 <div class="checklist" id="checklist"></div>
@@ -841,7 +847,7 @@ notes.forEach(function(n){if(typeof n.client!=="string")n.client=""});
 /* One-time due migration: the first Phase 1 load already wrote due:"" into saved actions (renderActions saves on load), so "undefined" alone never matches returning visitors. A flag makes the backfill run exactly once; clearing a due after that stays cleared. */
 var LS_DUE_MIG="qmind_due_migrated_v1";
 var dueMigrated=lsGet(LS_DUE_MIG);
-actions.forEach(function(a){if(typeof a.due!=="string")a.due="";if(!dueMigrated&&!a.due){var sd=seedActions.filter(function(x){return x.t===a.t})[0];if(sd&&sd.due)a.due=sd.due}});
+actions.forEach(function(a){if(typeof a.due!=="string")a.due="";if(typeof a.doneAt!=="string")a.doneAt="";if(!dueMigrated&&!a.due){var sd=seedActions.filter(function(x){return x.t===a.t})[0];if(sd&&sd.due)a.due=sd.due}});
 if(!dueMigrated)lsSet(LS_DUE_MIG,true);
 var activeProject="All", activeTag="All", activeClient="All", actionFilter="all", searchQ="", selectedId=null, editingId=null, resurfacedId=null;
 var sortMode=lsGet("qmind_sort_v2")||"newest";
@@ -865,7 +871,11 @@ if(!sticky)toastTimer=setTimeout(function(){t.classList.remove("show")},actionLa
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function highlight(text,q){var safe=esc(text);if(!q)return safe;var qEsc=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");if(!qEsc)return safe;try{return safe.replace(new RegExp("("+qEsc+")","gi"),"<mark>$1</mark>")}catch(e){return safe}}
 function linkify(text){return esc(text).replace(/https?:\/\/[^\s<>"')]+/g,function(u){var clean=u.replace(/[.,;:!?]+$/,"");var tail=u.slice(clean.length);return '<a class="ext" href="'+clean+'" target="_blank" rel="noopener">'+clean+'</a>'+tail})}
-function noteBody(n){if(searchQ)return highlight(n.body,searchQ);return linkify(n.body)}
+function noteBody(n){if(!searchQ)return linkify(n.body);
+/* Search used to swap linkify out for highlight, so a matching link went dead while searching. Split on URLs: highlight the plain parts, linkify the URL parts (highlighting inside the link text too). */
+return n.body.split(/(https?:\/\/[^\s<>"')]+)/g).map(function(p){
+if(/^https?:\/\//.test(p)){var clean=p.replace(/[.,;:!?]+$/,"");var tail=p.slice(clean.length);return '<a class="ext" href="'+esc(clean)+'" target="_blank" rel="noopener">'+highlight(clean,searchQ)+'</a>'+esc(tail)}
+return highlight(p,searchQ)}).join("")}
 function linksIn(notesArr){var n=0;notesArr.forEach(function(x){if(/https?:\/\//.test(x.title+" "+x.body))n++});return n}
 function wordCountOf(n){return (n.title+" "+n.body).trim().split(/\s+/).filter(Boolean).length}
 function readTimeOf(w){return w<60?"<1 min read":"~"+Math.max(1,Math.round(w/200))+" min read"}
@@ -892,6 +902,7 @@ $("confirmModal").addEventListener("keydown",function(e){trapTab(this,e)});
 
 function render(){
 $("statNotes").textContent=notes.length;$("statNotesHero").textContent=notes.length;
+$("statProjects").textContent=PROJECTS.filter(function(p){return p!=="All"&&notes.some(function(n){return n.project===p})}).length;
 $("statLinks").textContent=allTags().length+linksIn(notes);
 $("statWords").textContent=notes.reduce(function(s,n){return s+wordCountOf(n)},0);
 if(activeProject!=="All"&&!notes.some(function(n){return n.project===activeProject}))activeProject="All";
@@ -920,6 +931,7 @@ document.querySelectorAll("[data-client-filter]").forEach(function(b){b.addEvent
 document.querySelectorAll("[data-edit]").forEach(function(b){b.addEventListener("click",function(){openEdit(+b.getAttribute("data-edit"))})});
 document.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){delNote(+b.getAttribute("data-del"))})});
 renderGraph();renderActions();
+if(!selectedId&&!resurfacedId)$("graphInfo").textContent="Tip: add two notes with the same #tag and watch them link.";
 if(selectedId){var el=$("note-"+selectedId);if(el){el.style.borderColor="var(--accent)";el.style.boxShadow="0 0 0 3px var(--ring)"}}
 }
 function renderGraph(){
@@ -931,7 +943,7 @@ var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Graph of linked n
 edges.forEach(function(e){svg+='<line x1="'+pos[e[0]].x+'" y1="'+pos[e[0]].y+'" x2="'+pos[e[1]].x+'" y2="'+pos[e[1]].y+'" stroke="var(--line-strong)" stroke-width="1.2"/>'});
 ns.forEach(function(n,i){var label=n.title.length>16?n.title.slice(0,15)+"…":n.title;var r=i===0?22:16;svg+='<g class="gnode'+(selectedId===n.id?" sel":"")+'" data-node="'+n.id+'" tabindex="0" role="button" aria-label="Open note: '+esc(n.title)+'"><title>'+esc(n.title)+'</title><circle cx="'+pos[i].x+'" cy="'+pos[i].y+'" r="'+r+'"/><text x="'+pos[i].x+'" y="'+(pos[i].y+r+11)+'" text-anchor="middle">'+esc(label)+'</text></g>'});
 svg+="</svg>";$("graphBox").innerHTML=svg;
-$("graphList").innerHTML=ns.map(function(n){return '<button type="button" data-glist="'+n.id+'" title="'+esc(n.title)+'">'+esc(n.title)+' — '+esc(n.project)+'</button>'}).join("");
+$("graphList").innerHTML=notes.map(function(n){return '<button type="button" data-glist="'+n.id+'" title="'+esc(n.title)+'">'+esc(n.title)+' — '+esc(n.project)+'</button>'}).join("");
 document.querySelectorAll("[data-glist]").forEach(function(b){b.addEventListener("click",function(){openNode(+b.getAttribute("data-glist"))})});
 function openNode(id){selectedId=id;resurfacedId=null;activeProject="All";activeTag="All";activeClient="All";searchQ="";$("searchInput").value="";render();var n=notes.filter(function(x){return x.id===selectedId})[0];if(n){$("graphInfo").textContent="Selected: “"+n.title+"”. "+n.project+", #"+n.tags.join(" #");toast("Selected: “"+n.title+"”. Opened below.")}var el=$("note-"+selectedId);if(el)scrollToEl(el)}
 document.querySelectorAll("[data-node]").forEach(function(g){g.addEventListener("click",function(){openNode(+g.getAttribute("data-node"))});g.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openNode(+g.getAttribute("data-node"))}})});
@@ -942,8 +954,19 @@ function renderActions(){
 var t=todayStr();
 var dueToday=actions.filter(function(a){return !a.done&&a.due===t}).length;
 var overdue=actions.filter(function(a){return !a.done&&a.due&&a.due<t}).length;
-var undated=actions.filter(function(a){return !a.due}).length;
+var undated=actions.filter(function(a){return !a.done&&!a.due}).length;
 $("dueSummary").textContent="Due today: "+dueToday+" • Overdue: "+overdue+" • No due date: "+undated;
+(function(){var weekAgo=new Date(Date.now()-6*864e5);function d(s){return s?new Date(s+"T00:00:00"):null}
+var newNotes=notes.filter(function(n){var d2=d(n.createdAt);return d2&&d2>=weekAgo}).length;
+var doneWeek=actions.filter(function(a){var d2=d(a.doneAt);return a.done&&d2&&d2>=weekAgo}).length;
+var stale=clients.map(function(c){var ns=clientNotes(c.name);if(!ns.length)return{name:c.name,state:"no notes yet"};var latest=null;ns.forEach(function(n){var d2=d(n.createdAt);if(d2&&(!latest||d2>latest))latest=d2});if(!latest)return{name:c.name,state:"no dated notes"};var days=Math.floor((Date.now()-latest.getTime())/864e5);return{name:c.name,state:days>14?days+" days quiet":null}}).filter(function(x){return x.state});
+var od=actions.filter(function(a){return !a.done&&a.due&&a.due<t});var td=actions.filter(function(a){return !a.done&&a.due===t});
+var lines=['<span class="d-line"><b>This week:</b> '+newNotes+' note'+(newNotes===1?"":"s")+' added · '+doneWeek+' action'+(doneWeek===1?"":"s")+' completed</span>'];
+if(od.length)lines.push('<span class="d-line"><b>Overdue:</b> '+od.slice(0,3).map(function(a){return esc(a.t)}).join(" · ")+(od.length>3?" · +"+(od.length-3)+" more":"")+'</span>');
+if(td.length)lines.push('<span class="d-line"><b>Due today:</b> '+td.slice(0,3).map(function(a){return esc(a.t)}).join(" · ")+(td.length>3?" · +"+(td.length-3)+" more":"")+'</span>');
+if(!od.length&&!td.length)lines.push('<span class="d-line">Nothing due today. Nice.</span>');
+if(stale.length)lines.push('<span class="d-line"><b>Quiet clients:</b> '+stale.map(function(x){return esc(x.name)+" ("+esc(x.state)+")"}).join(" · ")+'</span>');
+$("weekDigest").innerHTML=lines.join("")})();
 $("dueFilters").innerHTML=[["all","All ("+actions.length+")"],["today","Due today ("+dueToday+")"],["overdue","Overdue ("+overdue+")"]].map(function(f){return '<button type="button" class="due-chip'+(actionFilter===f[0]?" active":"")+'" data-due-filter="'+f[0]+'" aria-pressed="'+(actionFilter===f[0])+'">'+f[1]+'</button>'}).join("");
 document.querySelectorAll("[data-due-filter]").forEach(function(b){b.addEventListener("click",function(){actionFilter=b.getAttribute("data-due-filter");renderActions()})});
 if(!actions.length){$("checklist").innerHTML='<div class="empty"><b>No actions yet</b>Every action starts as a note you already saved. Add your first one below.</div>'}
@@ -952,7 +975,7 @@ var shown=actions.map(function(a,i){return{a:a,i:i}}).filter(function(x){if(acti
 shown.sort(function(x,y){var xd=x.a.due||"9999",yd=y.a.due||"9999";return xd<yd?-1:xd>yd?1:x.i-y.i});
 if(!shown.length){$("checklist").innerHTML='<div class="empty"><b>Nothing here</b>'+(actionFilter==="today"?"Nothing is due today.":"Nothing is overdue — nice.")+'<br><button class="btn btn-primary btn-sm" type="button" data-due-show-all>Show all actions</button></div>';var sb=document.querySelector("[data-due-show-all]");if(sb)sb.addEventListener("click",function(){actionFilter="all";renderActions()})}
 else{$("checklist").innerHTML=shown.map(function(x){var a=x.a,i=x.i;var d=dueInfo(a);return '<div class="check-row" data-row="'+i+'"><button class="check-item'+(a.done?" done":"")+'" data-act="'+i+'" aria-pressed="'+a.done+'"><span class="box" aria-hidden="true">'+(a.done?"✓":"")+'</span><span><span class="ct">'+esc(a.t)+'</span><br><span class="cs">'+esc(a.s)+'</span>'+(d?'<br><span class="due-line '+d.cls+'">'+d.label+'</span>':"")+'</span></button><span class="check-mini-wrap"><button type="button" class="check-mini" data-edit-act="'+i+'" aria-label="Edit to-do: '+esc(a.t)+'">Edit</button><button type="button" class="check-mini" data-del-act="'+i+'" aria-label="Remove to-do: '+esc(a.t)+'">Remove</button></span></div>'}).join("")}
-document.querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-act");actions[i].done=!actions[i].done;renderActions();toast(actions[i].done?"Done. \u201c"+actions[i].t+"\u201d ticked off.":"Unticked. \u201c"+actions[i].t+"\u201d is back on your list.")})});
+document.querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-act");actions[i].done=!actions[i].done;actions[i].doneAt=actions[i].done?todayStr():"";renderActions();toast(actions[i].done?"Done. \u201c"+actions[i].t+"\u201d ticked off.":"Unticked. \u201c"+actions[i].t+"\u201d is back on your list.")})});
 document.querySelectorAll("[data-edit-act]").forEach(function(b){b.addEventListener("click",function(){editAction(+b.getAttribute("data-edit-act"))})});
 document.querySelectorAll("[data-del-act]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-del-act");confirmDlg("Remove this to-do?","\u201c"+actions[i].t+"\u201d will be removed from your action list.","Remove",function(){actions.splice(i,1);renderActions();toast("To-do removed.")})})});
 }
@@ -960,6 +983,11 @@ var done=actions.filter(function(a){return a.done}).length,pct=actions.length?Ma
 $("actionBar").style.transform="scaleX("+(pct/100)+")";$("actionProg").setAttribute("aria-valuenow",pct);$("actionText").textContent=done+" of "+actions.length+" actions done ("+pct+"%). Your ticks are saved in this browser and survive reloads.";
 save();
 }
+/* Reminders (client-side): permission button + a notification when the app opens with due work. True push delivery needs the server (Phase 2 backend). */
+var LS_REMIND="qmind_remind_v1";
+function remindSetup(){var b=$("remindBtn");if(!("Notification" in window)){b.hidden=true;return}if(Notification.permission==="granted"){lsSet(LS_REMIND,true);b.hidden=true;return}b.hidden=false;b.onclick=function(){Notification.requestPermission().then(function(p){if(p==="granted"){lsSet(LS_REMIND,true);b.hidden=true;toast("Reminders on. QMind will nudge you when you open it with due actions.")}else{toast("Reminders stay off. You can turn them on any time from here.")}})}}
+function maybeNotify(){if(!("Notification" in window)||Notification.permission!=="granted")return;if(!navigator.serviceWorker||!navigator.serviceWorker.ready)return;var t=todayStr();var od=actions.filter(function(a){return !a.done&&a.due&&a.due<t}).length;var td=actions.filter(function(a){return !a.done&&a.due===t}).length;if(!od&&!td)return;navigator.serviceWorker.ready.then(function(reg){reg.showNotification("QMind: "+(od+td)+" action"+((od+td)===1?"":"s")+" due",{body:(od?od+" overdue. ":"")+(td?td+" due today.":""),tag:"qmind-due",icon:"/icon-192.png"})}).catch(function(){})}
+remindSetup();
 function editAction(i){
 var row=document.querySelector('[data-row="'+i+'"]');if(!row||!actions[i])return;
 row.innerHTML='<input class="check-edit" id="checkEditInput" value="'+esc(actions[i].t)+'" aria-label="Edit to-do text"><input class="check-edit" id="checkEditDue" type="date" value="'+(actions[i].due||"")+'" aria-label="Due date"><span class="check-mini-wrap"><button type="button" class="check-mini" id="checkEditSave">Save</button><button type="button" class="check-mini" id="checkEditCancel">Cancel</button></span>';
@@ -978,13 +1006,14 @@ if(titleOverride&&titleOverride.trim()){title=titleOverride.trim().slice(0,120);
 else if(url&&clean.replace(url,"").trim().length<4){title="Saved link — "+url.replace(/^https?:\/\/(www\.)?/,"").split("/")[0];body=clean}
 else{var first=clean.split(/(?<=[.!])\s/)[0];title=first.length>70?first.slice(0,68)+"…":(first||"Untitled note");body=clean}
 if(!tags.length)tags=["inbox"];
-return{id:nextId++,title:title||"Untitled note",body:body,project:project,tags:tags,pinned:false,client:client||""};
+return{id:nextId++,title:title||"Untitled note",body:body,project:project,tags:tags,pinned:false,client:client||"",createdAt:todayStr()};
 }
 function addNote(text,project,tagStr,scroll,client){
 if(!text.trim()){setErr($("heroInput"),$("captureErr"),"Type an idea first. The capture box is empty.");$("heroInput").focus();return}
 clearErr($("heroInput"),$("captureErr"));
 var nn=parseCapture(text,project,tagStr,$("heroTitle").value,client);
 notes.unshift(nn);
+selectedId=null;resurfacedId=null;
 activeProject="All";activeTag="All";activeClient="All";searchQ="";$("searchInput").value="";
 render();toast("Captured. It's in your brain, graph and search now.");
 if(scroll)scrollToEl($("demo"),"start");
@@ -1088,7 +1117,7 @@ $("resetActions").addEventListener("click",function(){actions.forEach(function(a
 $("addTodoForm").addEventListener("submit",function(e){e.preventDefault();var v=$("addTodoInput").value.trim();if(!v){setErr($("addTodoInput"),$("todoErr"),"Type the action first, e.g. Apply to the TravClan BA internship.");$("addTodoInput").focus();return}clearErr($("addTodoInput"),$("todoErr"));var dv=$("addTodoDue").value||"";actions.push({t:v,s:"Added by you",done:false,due:dv});save();renderActions();$("addTodoInput").value="";$("addTodoDue").value="";toast("Action added. Tick it off when it's done.")});
 $("addTodoInput").addEventListener("input",function(){clearErr(this,$("todoErr"))});
 function download(name,content,type){try{var b=new Blob([content],{type:type});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},800);return true}catch(err){toast("Download failed. Your browser blocked the file. Try again, or use Copy as Markdown instead.",null,null,true);return false}}
-function toMd(){return "# QMind — Hritik Raj's Brain\nExported "+new Date().toLocaleDateString("en-IN")+"\n\n"+notes.map(function(n){return "## "+n.title+"\nProject: "+n.project+" · Tags: "+n.tags.map(function(t){return "#"+t}).join(" ")+"\n\n"+n.body+"\n"}).join("\n")}
+function toMd(){return "# QMind — Hritik Raj's Brain\nExported "+new Date().toLocaleDateString("en-IN")+"\n\n"+notes.map(function(n){return "## "+n.title+"\nProject: "+n.project+(n.client?" · Client: "+n.client:"")+" · Tags: "+n.tags.map(function(t){return "#"+t}).join(" ")+"\n\n"+n.body+"\n"}).join("\n")}
 $("exportJson").addEventListener("click",function(){if(download("qmind-backup.json",JSON.stringify({app:"QMind",owner:"Hritik Raj",exported:new Date().toISOString(),notes:notes},null,2),"application/json"))toast("JSON backup downloaded. "+notes.length+" notes.")});
 $("exportMd").addEventListener("click",function(){if(download("qmind-notes.md",toMd(),"text/markdown"))toast("Markdown downloaded. Ready for Notion / Obsidian.")});
 /* Per-client export: one client's notes as a shareable summary, plus actions that mention them. */
@@ -1100,14 +1129,38 @@ function exportClient(kind){var name=$("exportClient").value;if(!name){toast("Ad
 $("exportClientMd").addEventListener("click",function(){exportClient("md")});
 $("exportClientJson").addEventListener("click",function(){exportClient("json")});
 $("copyMd").addEventListener("click",function(){var md=toMd();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast("Markdown copied to clipboard.")},function(){toast("Copy blocked by browser. Use Download instead.")})}else{toast("Copy not available here. Use Download instead.")}});
+/* Ask Your Brain used to answer Delhi / SQL / solar questions from hardcoded strings, even though the chat promises "I only answer from your saved notes". Delete the Delhi note and the bot still quoted its stipends. Every branch below now reads the notes that are actually there and says so when there is nothing to quote. */
+function notesMatching(words){return notes.filter(function(n){var h=(n.title+" "+n.body+" "+n.tags.join(" ")).toLowerCase();return words.some(function(w){return h.indexOf(w)>-1})})}
+function shortBody(n,max){var b=n.body||"";return esc(b.length>max?b.slice(0,max)+"…":b)}
+function quoteList(list,max){return list.slice(0,max).map(function(n){return "“"+esc(n.title)+"”"}).join(", ")}
 function botReply(q){
 var s=q.toLowerCase();
 var hits=notes.filter(function(n){return s.split(/\s+/).some(function(w){return w.length>3&&(n.title+" "+n.body+" "+n.tags.join(" ")).toLowerCase().indexOf(w)>-1})});
-if(s.indexOf("summar")>-1||s.indexOf("summary")>-1)return "Your brain at a glance: <b>"+notes.length+" notes</b> across "+[...new Set(notes.map(function(n){return n.project}))].join(", ")+". Your biggest thread is <b>Career</b>: the Delhi Feb 2027 plan, the solar portfolio project, and your application shortlist. Most-used tags: "+allTags().slice(0,4).map(function(t){return "#"+t}).join(" ")+".";
-if(s.indexOf("delhi")>-1||s.indexOf("internship")>-1)return "From your notes: move to <b>Delhi in February 2027</b>, but apply online from Jalna in <b>Dec–Jan</b>. Most listings close before Feb. Target <b>Operations / MIS first</b> (your Reliance Solar ₹25 cr inventory proof is strongest there), then BA. Top picks you saved: Physics Wallah Ops (₹26k/mo), TravClan BA CP (₹25k/mo), Reflexion AI BA (₹20–25k). Never pay for an internship.";
-if(s.indexOf("sql")>-1)return "You have <b>"+notes.filter(function(n){return n.tags.indexOf("sql")>-1}).length+" SQL-tagged notes</b>. Your sprint plan runs Advanced Excel first, then SQL (joins, GROUP BY, window functions), then Power BI, 2–3 hrs/day. Your solar inventory rebuild doubles as the SQL portfolio project.";
+if(s.indexOf("summar")>-1||s.indexOf("summary")>-1){
+var byProject={};notes.forEach(function(n){byProject[n.project]=(byProject[n.project]||0)+1});
+var biggest=Object.keys(byProject).sort(function(a,b){return byProject[b]-byProject[a]})[0]||"—";
+var tagCounts={};notes.forEach(function(n){n.tags.forEach(function(t){tagCounts[t]=(tagCounts[t]||0)+1})});
+var topTags=Object.keys(tagCounts).sort(function(a,b){return tagCounts[b]-tagCounts[a]}).slice(0,4).map(function(t){return "#"+t}).join(" ");
+return "Your brain at a glance: <b>"+notes.length+" note"+(notes.length===1?"":"s")+"</b> across "+Object.keys(byProject).join(", ")+". Your biggest thread is <b>"+esc(biggest)+"</b> ("+byProject[biggest]+" note"+(byProject[biggest]===1?"":"s")+"). Most-used tags: "+topTags+".";
+}
+if(s.indexOf("delhi")>-1||s.indexOf("internship")>-1){
+var dNotes=notesMatching(["delhi","internship"]);
+if(!dNotes.length)return "You haven't saved any notes about Delhi or internships yet. Capture your plan first — the box at the top — and I'll answer from it.";
+var d=dNotes[0];
+return "From your notes: <b>"+esc(d.title)+"</b> — "+shortBody(d,240)+(dNotes.length>1?" Plus "+(dNotes.length-1)+" more: "+quoteList(dNotes.slice(1),2)+".":"");
+}
+if(s.indexOf("sql")>-1){
+var sqlNotes=notes.filter(function(n){return n.tags.indexOf("sql")>-1});
+var plan=notesMatching(["sql"]);
+if(!sqlNotes.length)return "You haven't saved any SQL notes yet. Capture your sprint plan first, then ask me again.";
+return "You have <b>"+sqlNotes.length+" SQL-tagged note"+(sqlNotes.length===1?"":"s")+"</b>: "+quoteList(sqlNotes,3)+". From your notes: "+shortBody(plan[0],220);
+}
 if(s.indexOf("how many")>-1||s.indexOf("count")>-1)return "Your brain currently holds <b>"+notes.length+" notes</b>, "+allTags().length+" tags, and "+linksIn(notes)+" saved link(s). Capture more from the box at the top. Everything you add is searchable here right away.";
-if(s.indexOf("solar")>-1||s.indexOf("reliance")>-1)return "Your Reliance Solar note: rebuild the <b>₹25 crore, 50+ SKU inventory tracker (98% accuracy)</b> as an Excel + SQL + Power BI case study. It's your #1 portfolio piece for BA / MIS applications.";
+if(s.indexOf("solar")>-1||s.indexOf("reliance")>-1){
+var soNotes=notesMatching(["solar","reliance"]);
+if(!soNotes.length)return "You haven't saved any notes about solar or Reliance yet. Capture the case-study note first, then ask me again.";
+return "From your notes: <b>"+esc(soNotes[0].title)+"</b> — "+shortBody(soNotes[0],240);
+}
 if(hits.length)return "I found <b>"+hits.length+" relevant note"+(hits.length>1?"s":"")+"</b>: "+hits.slice(0,3).map(function(n){return "“"+esc(n.title)+"”"}).join(", ")+". Open the workspace above to read them in full. Your filters are untouched, so you can keep browsing.";
 return "I searched your "+notes.length+" notes and didn't find a strong match for that. Try asking about <b>Delhi</b>, <b>SQL</b>, <b>solar</b>, or say <b>“summarise my notes”</b>. Or capture the thought as a new note first, then I'll know it too.";
 }
@@ -1147,6 +1200,7 @@ $("logoutBtn").addEventListener("click",function(){confirmDlg("Log out of QMind?
 save();
 render();
 renderReview();
+setTimeout(maybeNotify,1200);
 /* PWA: installable + offline. Registration failure (e.g. file:// preview) is silent — the site still works. */
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}
 </script>
