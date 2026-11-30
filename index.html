@@ -5,21 +5,30 @@ Fonts: Zilla Slab 600/700 (display) · Public Sans 400–700 (body) · JetBrains
 Colour: ground #F6F7F2 · surface #FFFFFF · workspace surface #F6F6F6 · ink #22201B · muted #5F5A4E · line #DDD5C2 · accent brick red #9C3A24
 Layout: ruled lines and a margin column instead of card grids; the live workspace is the proof, directly under the hero. Zarf-inspired pass (30 Nov 2026): thin dark #1C1C1C status strip, 5 numbered steps, white-pill filters, ~860px FAQ accordions, #FFFFFF cards on #F6F6F6, ~16px radius, flat — no commerce, no testimonials.
 Motion: nothing animates on load; state changes only, 140ms. Memorable element: the notebook margin note
+Hallmark run 8 (30 Nov 2026): hero tightened to one sentence, headings sentence case, middle-dot meta joins removed, notes are ruled index rows (no card-in-card), overflow-x:clip, dead free-badge CSS removed.
+Impeccable run 9 (30 Nov 2026): Operate polish — Ctrl/Cmd+Enter capture, / focuses search, saved links clickable in notes, actionable empty states, add-your-own to-dos, localStorage validation + quota warning, voice listening state, new-note flash.
+Run 10 (30 Nov 2026, UI/UX Pro Max): accessibility + touch + feedback — 44px targets on every button/nav/chip, scroll-padding under the frosted topbar, inline validation with aria-describedby on every form, focus traps + focus return on the login gate and modals, visible focus rings on capture fields and graph nodes, sub-12px text raised to 12px, reduced-motion respected in JS scrolling.
+Glass pass (30 Nov 2026, glassmorphism-first): mesh-gradient blobs, glass cards/topbar/modals/toast, dark-mode toggle, toast moved bottom-center, FAQ all collapsed. Logic untouched.
+Run 11 (30 Nov 2026, de-slop-design): P1 #7/#14/#15 — hero + workspace radial-gradient washes removed (flat ruled paper; demo shell gets a 2px brick top rule, the margin line carried up); radius varied by hierarchy (capture 16px focal, shell 8px, graph/chat/export/pills/search 6px); note fade-in on every render removed (rise on load only); lead feature row gets more air (30px, h3 20.5px) so the feature index is not one uniform rhythm. Glass demo untouched.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
-<link rel="icon" href="data:,">
-<title>QMind — Your AI Second Brain</title>
+<meta name="description" content="QMind is Hritik Raj's personal second brain: capture notes, links and voice thoughts, then find and ask across them. Saved in your browser, nothing uploaded."/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%239C3A24'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23F6F7F2' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E">
+<title>QMind: Your AI Second Brain</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/* Hallmark · v2.0.0 · redesign: full · genre: editorial · theme: Field notebook (kept brand) · shape: Index-first · hero: Stage · signature: the ruled index of real notes */
+/* Hallmark critique: eyebrow + tracked-cap headings + middle-dot meta + card-in-card notes read generated; the notebook's ruled lines carry the page now. */
+/* Hallmark waived: 19 em-dash is the notebook voice and the user's note data (93 in file, incl. seed notes, to-dos, chat replies); title + login sub fixed to colons · 24b spacing is the locked notebook system · 26b no disabled controls exist · 64 mono is the theme's declared tag/figure face · 7b Zarf black strip, white on #1C1C1C intended · 29 glass demo kept by instruction · 41 text colour inherited from body · 58 words are the owner's · F7 one control recipe is the system · F24 glass edge + shadow both intended */
 :root{
   color-scheme:light;
-  --bg:#F6F7F2; --surface:#FFFFFF; --bg2:#EFF0E6; --surface2:#F6F6F6;
+  --bg:#F7F3EA; --surface:#FFFFFF; --bg2:#EFF0E6; --surface2:#F6F6F6;
   --line:#DDD5C2; --line2:#E9E2CE; --line-strong:#C9BC9C;
   --ink:#22201B; --body:#3F3B31; --muted:#5F5A4E;
   --accent:#9C3A24; --accent-hover:#84301E; --accent-ink:#FFFFFF;
@@ -28,9 +37,55 @@ Motion: nothing animates on load; state changes only, 140ms. Memorable element: 
   --ring:rgba(156,58,36,.45);
   --overlay:rgba(28,25,18,.55);
   --toast-bg:#22201B; --toast-ink:#F6F7F2;
-  /* Glass — demo (30 Nov 2026): paper-tinted from the field-notebook palette, blur 12px */
-  --glass-bg:rgba(246,247,242,.72); --glass-border:rgba(34,32,27,.14); --glass-blur:12px;
-  --wash-brick:rgba(156,58,36,.10); --wash-green:rgba(47,93,58,.08);
+  --strip:#1C1C1C; --strip-ink:#FFFFFF;
+  --font-display:"Zilla Slab",Georgia,serif; --font-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",monospace;
+  --shadow-ink:34,32,27;
+  /* Glass — glassmorphism-first (30 Nov 2026): light glass over the mesh-gradient blobs */
+  --glass-bg:rgba(255,255,255,0.55); --glass-border:rgba(255,255,255,0.6); --glass-blur:18px;
+  --glass-bg-strong:rgba(255,255,255,0.65);
+  --glass-shadow:0 8px 32px rgba(31,26,20,0.12);
+  --glass-highlight:inset 0 1px 0 rgba(255,255,255,0.7);
+  /* Inner panels sit INSIDE a blurred glass parent: translucent solid fill, NO backdrop-filter (max 1 blur layer) */
+  --inner-bg:rgba(255,255,255,0.68); --inner-border:rgba(255,255,255,0.65);
+}
+/* Explicit theme (toggle in topbar) beats the OS preference: higher specificity than the media query below */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F7F3EA; --surface:#FFFFFF; --bg2:#EFF0E6; --surface2:#F6F6F6;
+  --line:#DDD5C2; --line2:#E9E2CE; --line-strong:#C9BC9C;
+  --ink:#22201B; --body:#3F3B31; --muted:#5F5A4E;
+  --accent:#9C3A24; --accent-hover:#84301E; --accent-ink:#FFFFFF;
+  --accent-soft:#F6E7DE;
+  --green:#2F5D3A; --red:#B3261E;
+  --ring:rgba(156,58,36,.45);
+  --overlay:rgba(28,25,18,.55);
+  --toast-bg:#22201B; --toast-ink:#F6F7F2;
+  --strip:#1C1C1C; --strip-ink:#FFFFFF;
+  --shadow-ink:34,32,27;
+  --glass-bg:rgba(255,255,255,0.55); --glass-border:rgba(255,255,255,0.6); --glass-blur:18px;
+  --glass-bg-strong:rgba(255,255,255,0.65);
+  --glass-shadow:0 8px 32px rgba(31,26,20,0.12);
+  --glass-highlight:inset 0 1px 0 rgba(255,255,255,0.7);
+  --inner-bg:rgba(255,255,255,0.68); --inner-border:rgba(255,255,255,0.65);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#171512; --surface:#26241E; --bg2:#211F1A; --surface2:#2A2820;
+  --line:#4A4436; --line2:#3A362C; --line-strong:#5A5342;
+  --ink:#EFEAE0; --body:#D8D2C2; --muted:#C6BFAE;
+  --accent:#E08A6C; --accent-hover:#EC9C80; --accent-ink:#1D1C17;
+  --accent-soft:#3A2A22;
+  --green:#7FB08A; --red:#F0928A;
+  --ring:rgba(224,138,108,.55);
+  --overlay:rgba(0,0,0,.6);
+  --toast-bg:#EFEAE0; --toast-ink:#1D1C17;
+  --strip:#1C1C1C; --strip-ink:#FFFFFF;
+  --shadow-ink:0,0,0;
+  --glass-bg:rgba(20,18,16,0.55); --glass-border:rgba(255,255,255,0.18); --glass-blur:18px;
+  --glass-bg-strong:rgba(20,18,16,0.65);
+  --glass-shadow:0 8px 32px rgba(0,0,0,0.35);
+  --glass-highlight:inset 0 1px 0 rgba(255,255,255,0.14);
+  --inner-bg:rgba(38,36,30,0.72); --inner-border:rgba(255,255,255,0.14);
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -44,38 +99,59 @@ Motion: nothing animates on load; state changes only, 140ms. Memorable element: 
     --ring:rgba(224,138,108,.55);
     --overlay:rgba(0,0,0,.6);
     --toast-bg:#EFEAE0; --toast-ink:#1D1C17;
-    --glass-bg:rgba(29,28,23,.72); --glass-border:rgba(239,234,224,.16);
-    --wash-brick:rgba(224,138,108,.12); --wash-green:rgba(127,176,138,.10);
+    --strip:#1C1C1C; --strip-ink:#FFFFFF;
+  --font-display:"Zilla Slab",Georgia,serif; --font-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",monospace;
+  --shadow-ink:0,0,0;
+    --glass-bg:rgba(20,18,16,0.55); --glass-border:rgba(255,255,255,0.18);
+    --glass-bg-strong:rgba(20,18,16,0.65);
+    --glass-shadow:0 8px 32px rgba(0,0,0,0.35);
+    --glass-highlight:inset 0 1px 0 rgba(255,255,255,0.14);
+    --inner-bg:rgba(38,36,30,0.72); --inner-border:rgba(255,255,255,0.14);
   }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3,.logo{font-family:"Zilla Slab",Georgia,serif}
+html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:88px}
+body{margin:0;overflow-x:clip;font-family:var(--font-body);color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* A1 — animated mesh-gradient backdrop. Fixed blobs, blur applied once, only transform animates (no layout/paint jank on scroll). */
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.42;will-change:transform;animation:blob-drift 70s ease-in-out infinite alternate}
+.blob.b1{width:520px;height:520px;top:-12%;left:-6%;background:#B03A2E;animation-duration:72s}
+.blob.b2{width:560px;height:560px;top:18%;right:-12%;background:#2F5D3A;animation-duration:84s;animation-delay:-20s}
+.blob.b3{width:460px;height:460px;top:52%;left:8%;background:#D9A441;animation-duration:66s;animation-delay:-35s}
+.blob.b4{width:540px;height:540px;bottom:-18%;right:16%;background:#8B7BC7;animation-duration:78s;animation-delay:-48s}
+.blob.b5{width:400px;height:400px;top:38%;left:44%;background:#E07856;opacity:.32;animation-duration:90s;animation-delay:-60s}
+@keyframes blob-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(36px,-28px) scale(1.06)}}
+:root[data-theme="dark"] .blob,html[data-theme="dark"] .blob{opacity:.26}
+:root[data-theme="dark"] .blob.b5,html[data-theme="dark"] .blob.b5{opacity:.2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .blob{opacity:.26}:root:not([data-theme="light"]) .blob.b5{opacity:.2}}
+/* Content sits above the blobs; overlays keep their own stacking (topbar 40, toast 50, modal 100) */
+header,main,footer{position:relative;z-index:1}
+h1,h2,h3,.logo{font-family:var(--font-display)}
 a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit;color:inherit}
 ::selection{background:var(--accent);color:var(--accent-ink)}
 :focus{outline:none}
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:4px}
-.skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;transition:top .14s}
+.skip{position:absolute;left:16px;top:-60px;z-index:110;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;transition:top .14s}
 .skip:focus{top:12px}
 .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 
 /* Status strip — Zarf's black announcement bar, adapted: one line, never a sale */
-.status-strip{background:#1C1C1C;color:#fff;text-align:center;font-size:13.5px;font-weight:600;letter-spacing:.01em;padding:10px 16px;min-height:38px;display:flex;align-items:center;justify-content:center}
+.status-strip{background:var(--strip);color:var(--strip-ink);text-align:center;font-size:13.5px;font-weight:600;letter-spacing:.01em;padding:10px 16px;min-height:38px;display:flex;align-items:center;justify-content:center}
 body.locked .status-strip{display:none}
+body.locked .skip{display:none}
 .trust-line{max-width:860px;margin:0 auto;padding:28px 16px 0;text-align:center;font-size:15px;color:var(--body)}
 .trust-line b{color:var(--ink)}
 
-/* Top bar — frosted glass (demo, 30 Nov 2026): paper-tinted, page scrolling under stays legible */
-.topbar{position:sticky;top:0;z-index:30;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);border-bottom:1px solid var(--line);transition:box-shadow .14s}
+/* Top bar — stronger glass (A2): rgba 0.65 + blur 20px, full-width sticky, z-index 40 (below toast 50, modal 100) */
+.topbar{position:sticky;top:0;z-index:40;background:var(--glass-bg-strong);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--glass-border);box-shadow:var(--glass-highlight),0 8px 32px rgba(var(--shadow-ink),.08);transition:box-shadow .14s}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.topbar{background:var(--bg)}}
-.topbar.scrolled{box-shadow:0 1px 0 var(--line),0 6px 18px rgba(34,32,27,.06)}
-.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:6px 0}
+.topbar.scrolled{box-shadow:0 1px 0 var(--line),0 6px 18px rgba(var(--shadow-ink),.06)}
+.topbar-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:64px;padding:6px 0}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
 .logo-mark{width:30px;height:30px;border-radius:4px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:17px;flex-shrink:0}
-.logo-tag{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.02em;line-height:1.2}
+.logo-tag{display:block;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em;line-height:1.2}
 .nav{display:flex;gap:2px;flex-wrap:wrap}
 .nav a{font-size:14px;font-weight:500;color:var(--muted);padding:9px 11px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center;transition:background .14s,color .14s}
 .nav a:hover{background:var(--bg2);color:var(--ink)}
@@ -86,198 +162,216 @@ button.menu-btn{display:none}
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;padding:11px 18px;font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer;min-height:44px;transition:background .14s,border-color .14s,color .14s,transform .14s}
 .btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(156,58,36,.28)}
 .btn-primary:hover{background:var(--accent-hover)}
-.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-ghost{background:var(--inner-bg);border-color:var(--inner-border);color:var(--ink);box-shadow:var(--glass-highlight)}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.btn-sm{padding:8px 14px;min-height:40px;font-size:13.5px}
-.textbtn{font-size:13px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;min-height:36px;cursor:pointer;transition:border-color .14s,color .14s}
+.btn-sm{padding:8px 14px;min-height:44px;font-size:13.5px}
+.textbtn{font-size:13px;font-weight:600;color:var(--muted);background:var(--inner-bg);border:1px solid var(--inner-border);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer;transition:border-color .14s,color .14s}
 .textbtn:hover{border-color:var(--accent);color:var(--accent)}
 
 /* Hero */
-.hero{padding:56px 0 4px;position:relative;overflow:hidden}
-.hero::before,.hero::after{content:"";position:absolute;z-index:0;pointer-events:none;border-radius:50%}
-.hero::before{width:520px;height:520px;top:-180px;right:-100px;background:radial-gradient(closest-side,var(--wash-brick),transparent)}
-.hero::after{width:460px;height:460px;bottom:-200px;left:-120px;background:radial-gradient(closest-side,var(--wash-green),transparent)}
-.hero>*{position:relative;z-index:1}
-@media(max-width:560px){.hero::before{width:340px;height:340px;top:-120px;right:-70px}.hero::after{width:300px;height:300px;bottom:-140px;left:-90px}}
-.hero-note{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);margin:0}
-h1{font-size:clamp(40px,6vw,56px);line-height:1.04;letter-spacing:.02em;text-transform:uppercase;margin:14px 0 16px;max-width:700px;font-weight:700}
+.hero{padding:44px 0 4px}
+h1{font-size:clamp(40px,6vw,56px);line-height:1.04;margin:0 0 16px;max-width:700px;font-weight:700;overflow-wrap:break-word;min-width:0;text-wrap:balance}
 .hero p.lead{font-size:18.5px;line-height:1.6;color:var(--body);max-width:640px;margin:0}
-/* Capture — glass card (demo, 30 Nov 2026): the hero's one focal point, a floating note card */
-.capture-card{max-width:760px;margin:28px 0 0;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);border:1px solid var(--glass-border);border-radius:16px;padding:20px;box-shadow:0 12px 32px rgba(34,32,27,.10)}
+/* Capture — glass card: the hero's one focal point, a floating note card */
+.capture-card{max-width:760px;margin:20px 0 0;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);border:1px solid var(--glass-border);border-radius:20px;padding:20px;box-shadow:var(--glass-highlight),var(--glass-shadow);transition:transform .2s ease,box-shadow .2s ease}
+.capture-card:hover{transform:translateY(-2px);box-shadow:var(--glass-highlight),0 12px 40px rgba(31,26,20,.18)}
 .capture-card label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:8px}
 .capture-card label span{font-weight:400;color:var(--muted)}
 .capture-card textarea{width:100%;border:0;resize:vertical;min-height:76px;font-size:16px;line-height:1.55;outline:none;color:var(--ink);background:transparent}
 .capture-card input.cap-title{width:100%;border:0;border-bottom:1px solid var(--line2);padding:2px 0 10px;margin-bottom:10px;font-size:16.5px;font-weight:600;background:transparent;outline:none;color:var(--ink)}
 .capture-card input.cap-title::placeholder{color:var(--muted);font-weight:500}
 .capture-card textarea::placeholder{color:var(--muted)}
-.capture-card textarea:focus-visible{outline:none}
+.capture-card textarea:focus-visible,.capture-card input.cap-title:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:4px}
 .capture-card:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
 .capture-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line2);padding-top:14px;margin-top:4px}
-.capture-row select,.capture-row input[type=text]{border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:13.5px;min-height:42px;background:var(--surface);color:var(--ink)}
+.capture-row select,.capture-row input[type=text]{border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:13.5px;min-height:44px;background:var(--surface);color:var(--ink)}
 .capture-row input[type=text]{flex:1;min-width:140px}
-.chip{font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--bg);color:var(--body);border-radius:4px;padding:8px 12px;cursor:pointer;min-height:38px;transition:border-color .14s,color .14s,background .14s}
+.chip{font-size:13px;font-weight:500;border:1px solid var(--inner-border);background:var(--inner-bg);color:var(--body);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px;transition:border-color .14s,color .14s,background .14s}
 .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .chip:active{transform:translateY(1px)}
 .try-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .try-row span{font-size:13px;color:var(--muted)}
-.hero-meta{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:20px;font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted)}
+.hero-meta{display:flex;flex-direction:column;gap:2px;margin-top:18px;font-family:var(--font-mono);font-size:13px;color:var(--muted)}
 .hero-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* Margin note — the notebook's signature */
-.margin-note{max-width:760px;margin:22px 0 0;border-left:2px solid var(--accent);padding:2px 0 2px 16px;font-size:14px;color:var(--body)}
-.margin-note .mn-label{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;color:var(--accent);display:block;margin-bottom:3px}
+.margin-note{max-width:760px;margin:16px 0 0;border-left:2px solid var(--accent);padding:2px 0 2px 16px;font-size:14px;color:var(--body)}
+.margin-note .mn-label{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent);display:block;margin-bottom:3px}
 .margin-note b{color:var(--ink)}
 
 /* Demo shell */
-.demo-shell{margin:36px 0 8px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:radial-gradient(560px 260px at 85% 100%,var(--wash-brick),transparent),var(--surface2)}
-.demo-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
-.demo-head strong{font-family:"Zilla Slab",serif;font-size:17.5px;font-weight:600}
+/* Demo shell — transparent frame (no backdrop-filter): the note cards, chat, graph and export panels inside it are the single glass layer, directly over the blobs. Glass over glass is never used. */
+.demo-shell{margin:36px 0 8px;border:1px solid var(--glass-border);border-top:2px solid var(--accent);border-radius:20px;overflow:hidden;background:rgba(255,255,255,0.18);box-shadow:var(--glass-shadow)}
+:root[data-theme="dark"] .demo-shell,html[data-theme="dark"] .demo-shell{background:rgba(20,18,16,0.18)}
+.demo-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--glass-border);background:transparent}
+.demo-head strong{font-family:var(--font-display);font-size:17.5px;font-weight:600}
 .demo-head .sub{font-size:13.5px;color:var(--muted)}
-.stats{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:4px 0;font-family:var(--font-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .stats b{color:var(--ink)}
+.stats span+span{border-left:1px solid var(--line);padding-left:12px;margin-left:12px}
 .demo-grid{display:grid;grid-template-columns:220px minmax(0,1fr) 328px;min-height:520px}
-.side{border-right:1px solid var(--line);padding:20px 16px;background:var(--surface)}
-.side h4{margin:2px 0 10px;font-size:13px;color:var(--ink);font-weight:700}
-.side h4:not(:first-child){margin-top:24px}
-.proj{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(34,32,27,.08);padding:9px 10px;cursor:pointer;font-size:14px;min-height:44px;align-items:center;color:var(--body);transition:background .14s,color .14s,border-color .14s}
+.side{border-right:1px solid var(--glass-border);padding:20px 16px;background:transparent}
+.side-label{margin:2px 0 10px;font-size:13px;color:var(--ink);font-weight:700}
+.side-label:not(:first-child){margin-top:24px}
+.proj{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--inner-bg);border:1px solid var(--inner-border);border-radius:10px;box-shadow:var(--glass-highlight),0 1px 3px rgba(var(--shadow-ink),.08);padding:9px 10px;cursor:pointer;font-size:14px;min-height:44px;align-items:center;color:var(--body);transition:background .14s,color .14s,border-color .14s}
 .proj:hover{background:var(--bg2);color:var(--ink)}
-.proj.active{background:var(--surface);color:var(--accent);font-weight:600;border-color:var(--ink);box-shadow:0 1px 4px rgba(34,32,27,.12)}
-.proj .count{font-family:"JetBrains Mono",monospace;font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
+.proj.active{background:var(--surface);color:var(--accent);font-weight:600;border-color:var(--ink);box-shadow:0 1px 4px rgba(var(--shadow-ink),.12)}
+.proj .count{font-family:var(--font-mono);font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
 .tagcloud{display:flex;flex-wrap:wrap;gap:6px}
-.tagbtn{border:1px solid var(--line);background:var(--surface);color:var(--body);border-radius:12px;box-shadow:0 1px 3px rgba(34,32,27,.08);padding:6px 10px;font-size:12.5px;cursor:pointer;min-height:36px;font-family:"JetBrains Mono",monospace;transition:border-color .14s,color .14s,background .14s}
+.tagbtn{border:1px solid var(--inner-border);background:var(--inner-bg);color:var(--body);border-radius:8px;box-shadow:var(--glass-highlight),0 1px 3px rgba(var(--shadow-ink),.08);padding:9px 12px;font-size:12.5px;cursor:pointer;min-height:44px;font-family:var(--font-mono);transition:border-color .14s,color .14s,background .14s}
 .tagbtn:hover{border-color:var(--accent);color:var(--accent)}
 .tagbtn.active{background:var(--surface);color:var(--ink);border-color:var(--ink);font-weight:700}
 .smart-list{display:grid;gap:8px;font-size:13.5px;color:var(--body)}
 .smart-list b{color:var(--ink)}
-.maincol{padding:20px;border-right:1px solid var(--line);min-width:0}
+.maincol{padding:20px;border-right:1px solid var(--glass-border);min-width:0;background:transparent}
 .searchbar{display:flex;gap:8px}
-.searchbar input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:50px;font-size:14.5px;min-width:0;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(34,32,27,.08)}
+.searchbar input{flex:1;border:1px solid var(--inner-border);border-radius:10px;padding:11px 13px;min-height:50px;font-size:14.5px;min-width:0;background:var(--inner-bg);color:var(--ink);box-shadow:var(--glass-highlight),0 1px 4px rgba(var(--shadow-ink),.08)}
 .searchbar input::placeholder{color:var(--muted)}
-#resultInfo{font-size:13px;color:var(--muted);margin:12px 0 0;min-height:20px;font-family:"JetBrains Mono",monospace}
-.notes{display:grid;gap:12px;margin-top:12px}
+#resultInfo{font-size:13px;color:var(--muted);margin:12px 0 0;min-height:20px;font-family:var(--font-mono)}
+.notes{display:grid;gap:0;margin-top:4px}
 .toolbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .toolbar label{font-size:13px;font-weight:600;color:var(--muted)}
 .toolbar select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:14px;background:var(--surface);color:var(--ink);font-family:inherit;cursor:pointer}
 .sort-hint{font-size:12.5px;color:var(--muted)}
-.note.pinned{border-color:var(--accent);background:var(--accent-soft)}
-.pinmark{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.05em}
+.note.pinned{border-left:2px solid var(--accent);background:rgba(246,231,222,0.6)}
+.pinmark{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent)}
 .note-actions{flex-wrap:wrap}
-.note{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);transition:border-color .14s}
-.note:hover{border-color:var(--line-strong)}
+.note{border:1px solid var(--glass-border);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-highlight),var(--glass-shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .14s}
+.note:hover{transform:translateY(-2px);box-shadow:var(--glass-highlight),0 12px 40px rgba(31,26,20,0.18)}
 .note-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.note h3{margin:0;font-size:16.5px;line-height:1.35;font-weight:600}
+.note h3{margin:0;font-size:16.5px;line-height:1.35;font-weight:600;overflow-wrap:break-word}
 .note p{margin:6px 0 0;font-size:14px;color:var(--body);white-space:pre-wrap}
 .note mark{background:var(--accent-soft);color:var(--accent);border-radius:2px;padding:0 1px}
-.note-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;align-items:baseline;border-top:1px solid var(--line2);padding-top:10px}
-.badge{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;color:var(--accent)}
-button.badge,button.tag{cursor:pointer;background:none;border:0;padding:4px 6px;margin:-4px -6px;min-height:30px;border-radius:4px;transition:color .14s,background .14s}
+.note-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;align-items:baseline;border-top:1px solid var(--glass-border);padding-top:10px}
+.badge{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent)}
+button.badge,button.tag{cursor:pointer;background:none;border:0;padding:10px 8px;margin:-10px -8px;min-height:44px;border-radius:4px;transition:color .14s,background .14s}
 button.badge:hover,button.tag:hover{color:var(--accent);background:var(--accent-soft)}
 button.badge:focus-visible,button.tag:focus-visible{outline:3px solid var(--ring);outline-offset:1px}
-.tag{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted)}
-.wc{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted)}
+.tag{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.wc{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
 .note-actions{display:flex;gap:6px;flex-shrink:0}
 .empty{border:1.5px dashed var(--line-strong);border-radius:6px;padding:28px 20px;text-align:center;color:var(--muted);font-size:14px}
-.rightcol{padding:20px 16px;background:var(--surface2);min-width:0}
-.rightcol h4{margin:0 0 4px;font-size:15.5px;font-family:"Zilla Slab",serif;font-weight:600}
+.empty b{display:block;font-family:var(--font-display);font-size:17px;color:var(--ink);margin-bottom:4px;font-weight:600}
+.empty .btn{margin-top:14px}
+.note a.ext{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:break-word}
+.note a.ext:hover{color:var(--accent-hover)}
+.note.fresh{border-left:2px solid var(--accent);background:rgba(246,231,222,0.6)}
+.kbd-hint{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin:12px 0 0}
+.kbd-hint b{color:var(--body);font-weight:700}
+.chip.listening{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.add-todo{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.add-todo input{flex:1 1 160px;min-width:0;border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:46px;font-size:14.5px;background:var(--surface);color:var(--ink)}
+.rightcol{padding:20px 16px;background:transparent;min-width:0}
+.rightcol h4{margin:0 0 4px;font-size:15.5px;font-family:var(--font-display);font-weight:600}
 .rightcol p.sub{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
-#graphBox{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+#graphBox{border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-highlight),var(--glass-shadow);overflow:hidden}
 #graphBox svg{width:100%;height:auto;display:block}
 .gnode{cursor:pointer}
+.gnode:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.gnode:focus-visible circle{stroke-width:2.5}
 .gnode circle{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2;transition:fill .14s}
-.gnode text{font-size:9.5px;fill:var(--ink);font-weight:600;font-family:"Public Sans",sans-serif}
+.gnode text{font-size:12px;fill:var(--ink);font-weight:600;font-family:var(--font-body)}
 .gnode.sel circle{fill:var(--accent);stroke:var(--accent)}
-.chat{margin-top:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.chat{margin-top:20px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-highlight),var(--glass-shadow);overflow:hidden}
 .chat-head{padding:14px 14px 0}
 .chat-log{padding:12px;display:grid;gap:8px;max-height:264px;overflow:auto}
 .msg{font-size:13.5px;line-height:1.55;padding:9px 12px;border-radius:6px}
-.msg.bot{background:var(--bg);border:1px solid var(--line2);margin-right:10px}
+.msg.bot{background:var(--inner-bg);border:1px solid var(--inner-border);margin-right:10px}
 .msg.me{background:var(--accent);color:var(--accent-ink);margin-left:28px}
 .chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line2)}
-.chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:9px 13px;min-height:42px;font-size:13.5px;background:var(--surface);color:var(--ink)}
+.chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:9px 13px;min-height:44px;font-size:13.5px;background:var(--surface);color:var(--ink)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 12px}
-.quick button{font-size:12.5px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--body);border-radius:4px;padding:6px 11px;cursor:pointer;min-height:36px;transition:border-color .14s,color .14s}
+.quick button{font-size:12.5px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--body);border-radius:4px;padding:9px 12px;cursor:pointer;min-height:44px;transition:border-color .14s,color .14s}
 .quick button:hover{border-color:var(--accent);color:var(--accent)}
 /* Export & Backup — glass panel (demo, 30 Nov 2026): floats at the foot of the workspace; buttons and flows untouched */
-.export-wrap{padding:20px;margin:0 12px 12px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 8px 24px rgba(34,32,27,.08)}
-.exportbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.export-wrap{padding:20px;margin:0 12px 12px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);border:1px solid var(--glass-border);border-radius:16px;box-shadow:var(--glass-highlight),var(--glass-shadow)}
+.exportbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-width:0}
+.exportbar>*{min-width:0}
 .session-line{font-size:13px;color:var(--muted);text-align:left;margin:14px 0 0}
 
 /* Sections */
 section.block{padding:64px 0}
 .sec-head{max-width:660px;margin-bottom:12px}
-.sec-head h2{font-size:31px;letter-spacing:.02em;text-transform:uppercase;line-height:1.12;margin:0 0 10px;font-weight:600}
+.sec-head h2{font-size:31px;line-height:1.12;margin:0 0 10px;font-weight:600;overflow-wrap:break-word;text-wrap:balance}
 .sec-head p{margin:0;color:var(--body);font-size:16.5px}
 
-/* Features — ruled index list, not cards */
-.feat{display:grid;grid-template-columns:250px 1fr;gap:6px 36px;padding:22px 0;border-top:1px solid var(--line)}
+/* Features — ruled index list, not cards. Run 11: the lead row (Smart Capture, the product's core) gets more air and a larger heading, so the eight rows are not one uniform rhythm. */
+.feat{display:grid;grid-template-columns:250px minmax(0,1fr);gap:6px 36px;padding:24px;border:1px solid var(--glass-border);border-radius:20px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-highlight),var(--glass-shadow);margin-bottom:14px;transition:transform .2s ease,box-shadow .2s ease}
+.feat:hover{transform:translateY(-2px);box-shadow:var(--glass-highlight),0 12px 40px rgba(31,26,20,0.18)}
+.feat:first-child{padding:30px 0}
+.feat:first-child h3{font-size:20.5px}
 .feat h3{margin:0;font-size:18.5px;font-weight:600;line-height:1.3}
 .feat p{margin:0;font-size:15px;color:var(--body);max-width:62ch}
 .feat ul{margin:8px 0 0;padding-left:18px;font-size:15px;color:var(--body)}
-.feat-list{border-bottom:1px solid var(--line)}
+.feat-list{border-bottom:0}
 
 /* Steps — a real sequence, ruled rows */
-.step{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:20px 0;border-top:1px solid var(--line)}
-.step:last-child{border-bottom:1px solid var(--line)}
-.step .n{font-family:"JetBrains Mono",monospace;font-size:15px;color:var(--accent);font-weight:700;padding-top:2px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:22px;border:1px solid var(--glass-border);border-radius:20px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-highlight),var(--glass-shadow);margin-bottom:14px;transition:transform .2s ease,box-shadow .2s ease}
+.step:hover{transform:translateY(-2px);box-shadow:var(--glass-highlight),0 12px 40px rgba(31,26,20,0.18)}
+.step:last-child{border-bottom:1px solid var(--glass-border)}
+.step .n{font-family:var(--font-mono);font-size:15px;color:var(--accent);font-weight:700;padding-top:2px}
 .step h3{margin:0 0 5px;font-size:18px;font-weight:600}
 .step p{margin:0;font-size:15px;color:var(--body);max-width:62ch}
 
-.two{display:grid;grid-template-columns:.92fr 1.08fr;gap:44px;align-items:start}
-.two h2{font-size:30px;letter-spacing:.02em;text-transform:uppercase;margin:0 0 10px;line-height:1.15;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:36px;align-items:start}
+.two h2{font-size:30px;margin:0 0 10px;line-height:1.15;font-weight:600;overflow-wrap:break-word;text-wrap:balance}
 .two .intro{color:var(--body);margin:0 0 6px;font-size:16px}
-.checklist{border-bottom:1px solid var(--line)}
-.note.resurfaced{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--ring)}
-.check-row{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line)}
+.checklist{border-bottom:0}
+.note.resurfaced{border-left:2px solid var(--accent);background:rgba(246,231,222,0.6);box-shadow:var(--glass-highlight),0 0 0 3px var(--ring)}
+:root[data-theme="dark"] .note.pinned,:root[data-theme="dark"] .note.fresh,:root[data-theme="dark"] .note.resurfaced{background:rgba(224,138,108,0.22)}
+.check-row{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-highlight),var(--glass-shadow);margin-bottom:10px;padding:0 8px;transition:transform .2s ease,box-shadow .2s ease}
+.check-row:hover{transform:translateY(-2px);box-shadow:var(--glass-highlight),0 12px 40px rgba(31,26,20,0.18)}
 .check-item{display:flex;gap:12px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:16px 4px;cursor:pointer;align-items:flex-start;min-height:58px;transition:background .14s}
 .check-mini-wrap{display:flex;gap:6px;padding-top:12px;flex-shrink:0}
-.check-mini{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:36px;cursor:pointer}
+.check-mini{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px;cursor:pointer}
 .check-mini:hover{border-color:var(--accent);color:var(--accent)}
 .check-edit{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;font-size:14.5px;background:var(--surface);color:var(--ink);margin-top:12px}
 .graph-list{display:grid;gap:4px;margin-top:10px}
-.graph-list button{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-size:12.5px;color:var(--body);cursor:pointer;min-height:36px}
+.graph-list button{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:10px 12px;font-size:12.5px;color:var(--body);cursor:pointer;min-height:44px}
 .graph-list button:hover{border-color:var(--accent);color:var(--accent)}
 .modal-card textarea.title-field{min-height:52px}
 .check-item:hover{background:var(--bg2)}
-.box{width:23px;height:23px;border-radius:3px;border:1.5px solid var(--line-strong);flex-shrink:0;display:grid;place-items:center;font-size:13px;color:#fff;margin-top:1px;transition:background .14s,border-color .14s}
+.box{width:23px;height:23px;border-radius:3px;border:1.5px solid var(--line-strong);flex-shrink:0;display:grid;place-items:center;font-size:13px;color:var(--accent-ink);margin-top:1px;transition:background .14s,border-color .14s}
 .check-item.done .box{background:var(--green);border-color:var(--green)}
 .check-item.done .ct{text-decoration:line-through;color:var(--muted)}
 .check-item .ct{font-size:14.5px;font-weight:500}
 .check-item .cs{font-size:13px;color:var(--muted)}
 .progress{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;margin-top:18px}
-.progress i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s ease}
+.progress i{display:block;height:100%;width:100%;background:var(--accent);border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
 #actionText{font-size:13.5px;color:var(--muted)}
 
 /* FAQ — ruled rows */
-.faq{max-width:860px;margin:0 auto;border-top:1px solid var(--line)}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{cursor:pointer;padding:18px 4px;font-weight:600;font-size:15.5px;min-height:60px;display:flex;align-items:center;list-style:none}
+.faq{max-width:860px;margin:0 auto;border-top:0}
+.faq details{border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);box-shadow:var(--glass-highlight),var(--glass-shadow);margin-bottom:12px;padding:0 16px;transition:transform .2s ease,box-shadow .2s ease}
+.faq details:hover{transform:translateY(-2px);box-shadow:var(--glass-highlight),0 12px 40px rgba(31,26,20,0.18)}
+.faq summary{cursor:pointer;padding:18px 0;font-weight:600;font-size:15.5px;min-height:60px;display:flex;align-items:center;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"→";margin-left:auto;font-size:20px;font-weight:400;color:var(--accent);line-height:1;font-family:"JetBrains Mono",monospace}
+.faq summary::after{content:"→";margin-left:auto;font-size:20px;font-weight:400;color:var(--accent);line-height:1;font-family:var(--font-mono)}
 .faq details[open ] summary::after{content:"↑"}
 .faq summary:hover{color:var(--accent)}
-.faq .a{padding:0 4px 18px;color:var(--body);font-size:14.5px;max-width:65ch}
+.faq .a{padding:0 0 18px;color:var(--body);font-size:14.5px;max-width:65ch}
 
 footer{border-top:1px solid var(--line);padding:36px 0 42px;color:var(--muted);font-size:13.5px}
-.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
-.foot-brand p{margin:8px 0 0;max-width:42ch;font-size:14px;line-height:1.6}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:36px}
+.foot-brand p{margin:8px 0 0;max-width:48ch;font-size:14px;line-height:1.6}
 .foot-brand .logo{font-size:19px}
-.foot-col h4{margin:0 0 10px;font-size:13px;font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--ink);letter-spacing:.04em;text-transform:uppercase}
+.foot-col h4{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--ink)}
 .foot-col a{display:flex;align-items:center;min-height:44px;font-size:14px;color:var(--body);border-bottom:1px solid var(--line2)}
 .foot-col a:hover{color:var(--accent)}
 .foot-col a:last-child{border-bottom:0}
 .foot-bottom{display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding-top:18px;font-size:13px}
 .foot-bottom a{color:var(--ink);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 .foot-bottom a:hover{color:var(--accent)}
-.toast{position:fixed;right:16px;top:76px;left:auto;bottom:auto;transform:translateY(-8px);background:var(--toast-bg);color:var(--toast-ink);padding:12px 16px;border-radius:6px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:min(430px,calc(100vw - 32px));text-align:left;box-shadow:0 8px 24px rgba(34,32,27,.18)}
-.toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.toast{position:fixed;left:50%;right:auto;bottom:24px;top:auto;transform:translate(-50%,8px);background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);border:1px solid var(--glass-border);color:var(--ink);padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:min(480px,calc(100vw - 32px));text-align:left;box-shadow:var(--glass-highlight),var(--glass-shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast .toast-act{margin-left:10px}
-.toast .toast-act{margin-left:12px;font-weight:700;color:var(--toast-ink);background:transparent;border:1.5px solid var(--toast-ink);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:14px;vertical-align:middle}
-.toast .toast-act:hover{background:var(--toast-ink);color:var(--toast-bg)}
-.modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;padding:16px;z-index:60}
+.toast .toast-act{margin-left:12px;font-weight:700;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:14px;vertical-align:middle}
+.toast .toast-act:hover{background:var(--ink);color:var(--bg)}
+.modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;padding:16px;z-index:100}
 .modal.open{display:grid}
-.modal-card{background:var(--surface);color:var(--ink);border-radius:8px;max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal-card{background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);border:1px solid var(--glass-border);color:var(--ink);border-radius:20px;max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto;box-shadow:var(--glass-highlight),0 24px 64px rgba(31,26,20,0.25)}
 .modal-card h3{margin:0 0 6px;font-size:20px;font-weight:600}
 .modal-card label{font-size:13px;font-weight:600;display:block;margin:13px 0 5px}
 .modal-card input,.modal-card textarea,.modal-card select{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:46px;background:var(--surface);color:var(--ink)}
@@ -289,26 +383,23 @@ footer{border-top:1px solid var(--line);padding:36px 0 42px;color:var(--muted);f
 /* Login gate */
 body.locked{overflow:hidden}
 body.locked header,body.locked main,body.locked footer{display:none}
-.login-screen{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;overflow:auto;padding:28px 16px}
+.login-screen{position:fixed;inset:0;z-index:80;background:transparent;display:none;overflow:auto;padding:28px 16px}
 body.locked .login-screen{display:flex;align-items:flex-start;justify-content:center}
-.login-card{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:30px 28px;margin-top:4vh;animation:rise .35s ease both}
+.login-card{width:100%;max-width:430px;background:var(--glass-bg-strong);backdrop-filter:blur(var(--glass-blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);border:1px solid var(--glass-border);border-radius:20px;padding:30px 28px;margin-top:4vh;animation:rise .35s ease both;box-shadow:var(--glass-highlight),var(--glass-shadow)}
 .login-card .logo{margin-bottom:6px}
 .login-card h2{font-size:26px;margin:10px 0 6px;font-weight:700;letter-spacing:-.01em}
 .login-card p.sub{margin:0 0 18px;color:var(--body);font-size:14.5px}
 .login-card label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
 .login-card input{width:100%;border:1px solid var(--line);border-radius:6px;padding:11px 12px;min-height:46px;background:var(--surface);color:var(--ink)}
-.login-card input:focus{border-color:var(--accent)}
 .login-err{display:none;margin-top:12px;font-size:13.5px;color:var(--red);background:var(--accent-soft);border-radius:6px;padding:9px 12px}
 .login-err.show{display:block}
+.field-err{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--red);font-weight:600}
+input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(179,38,30,.18)}
 .login-hint{margin-top:16px;border-top:1px solid var(--line2);padding-top:14px;font-size:13px;color:var(--muted)}
-.login-hint code{font-family:"JetBrains Mono",monospace;color:var(--ink);background:var(--bg2);padding:1px 6px;border-radius:4px}
+.login-hint code{font-family:var(--font-mono);color:var(--ink);background:var(--bg2);padding:1px 6px;border-radius:4px}
 .login-actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
 .login-actions .btn{flex:1;min-width:140px}
-.free-badge{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;color:var(--green);border:1.5px solid var(--green);border-radius:4px;padding:3px 9px;letter-spacing:.02em;white-space:nowrap}
-.free-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.note{animation:fadeIn .25s ease both}
 .demo-shell{animation:rise .4s ease both}
 @media(max-width:960px){
   .demo-grid{grid-template-columns:1fr;min-height:0}
@@ -318,15 +409,26 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
   .two{grid-template-columns:1fr;gap:28px}
   section.block{padding:52px 0}
 }
+@media(max-width:760px){
+  /* 561-760px: the nav no longer crowds into one row — hamburger menu, as on phones */
+  .topbar-in{flex-wrap:wrap;row-gap:6px;padding:8px 0}
+  .logo-tag{display:none}
+  .topbar .open-ws{display:none}
+  .topbar-actions{gap:6px}
+  button.menu-btn{display:inline-flex}
+  .nav{display:none}
+  .nav.open{display:flex;flex:0 0 100%;order:3;flex-direction:column;gap:2px;padding:4px 0 8px}
+  .nav a{min-height:44px;padding:10px 8px;font-size:15px;border-bottom:1px solid var(--line2)}
+  .nav a:last-child{border-bottom:0}
+}
 @media(max-width:560px){
   :root{--glass-blur:10px}
   .wrap{padding:0 16px}
-  /* Header: one compact row — logo, Menu, Log out. The free badge stays visible, compact; "Open workspace" is the first link inside the menu. */
+  /* Header: one compact row — logo, Menu, Log out. "Open workspace" is the first link inside the menu. */
   .topbar-in{flex-wrap:wrap;row-gap:6px;padding:8px 0}
   .logo{font-size:18px;gap:8px}
   .logo-mark{width:28px;height:28px;font-size:15px}
   .logo-tag{display:none}
-  .topbar .free-badge{font-size:10.5px;padding:2px 7px}
   .topbar .open-ws{display:none}
   .topbar-actions{gap:6px}
   button.menu-btn{display:inline-flex}
@@ -340,7 +442,6 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
   /* Hero: shorter, calmer */
   .hero{padding:30px 0 2px}
   h1{font-size:33px;line-height:1.1;margin:12px 0 14px}
-  .hero-note{font-size:13px}
   .hero p.lead{font-size:16.5px;line-height:1.6}
   .hero-meta{font-size:13px;margin-top:16px}
   .margin-note{font-size:13.5px;padding-left:12px}
@@ -353,7 +454,6 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
   /* Workspace: stacked columns get tighter padding, bigger targets */
   .demo-shell{margin-top:28px}
   .demo-head{padding:14px 16px}
-  .demo-head .stats{display:block;margin-top:4px}
   .side,.maincol,.rightcol{padding:16px 14px}
   .proj{min-height:44px;padding:10px}
   .tagbtn{min-height:44px;padding:9px 11px}
@@ -372,6 +472,7 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
   .export-wrap{padding:16px 14px}
   .exportbar{flex-direction:column;align-items:stretch}
   .exportbar .btn{width:100%;min-height:46px}
+  .add-todo .btn{width:100%}
   /* Sections */
   section.block{padding:44px 0}
   .sec-head h2{font-size:27px}
@@ -389,49 +490,55 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
   .login-screen{padding:20px 14px}
   .login-card{padding:24px 20px;margin-top:2vh}
   .login-card input{font-size:16px;min-height:48px}
-  .toast{top:70px;right:12px;left:12px;bottom:auto;max-width:none;font-size:13.5px;padding:11px 14px}
+  .toast{bottom:16px;left:16px;right:16px;transform:translate(0,8px);max-width:none;font-size:13.5px;padding:11px 14px}
+  .toast.show{transform:translate(0,0)}
   footer{font-size:13px}
 }
-@media (prefers-reduced-transparency:reduce){.topbar,.capture-card,.export-wrap{backdrop-filter:none;-webkit-backdrop-filter:none}.topbar{background:var(--bg)}.capture-card{background:var(--surface);box-shadow:none}.export-wrap{background:var(--surface2);box-shadow:none}}
+@media (prefers-reduced-transparency:reduce){.topbar,.capture-card,.export-wrap,.note,.feat,.step,.check-row,.faq details,.chat,#graphBox,.modal-card,.login-card,.toast{backdrop-filter:none;-webkit-backdrop-filter:none}.topbar{background:var(--bg)}.capture-card,.note,.feat,.step,.check-row,.faq details,.chat,#graphBox,.export-wrap,.modal-card,.login-card{background:var(--surface);box-shadow:none}.toast{background:var(--surface);box-shadow:none}}
 @media(prefers-reduced-motion:reduce){
+  .blob{animation:none!important}
   *,*::before,*::after{transition:none!important;animation:none!important}
   html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body class="locked">
+<div class="blobs" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="blob b5"></i></div>
 <a class="skip" href="#demo">Skip to the workspace</a>
 <div class="status-strip" role="note">Notes stay in this browser</div>
 
 <!-- LOGIN GATE -->
 <div class="login-screen" id="loginScreen" role="dialog" aria-modal="true" aria-label="Sign in to QMind">
 <div class="login-card">
-<div class="logo"><span class="logo-mark" aria-hidden="true">Q</span> QMind </div>
+<a class="logo" href="#top" aria-label="QMind — back to top"><span class="logo-mark" aria-hidden="true">Q</span> QMind </a>
 <h2>Sign in to your brain</h2>
-<p class="sub">QMind is completely free — no plans, no checkout. Sign in with your QMind ID to open your workspace. Your notes are saved in this browser and stay put across reloads.</p>
+<p class="sub">QMind is completely free: no plans, no checkout. Sign in with your QMind ID to open your workspace. Your notes are saved in this browser and stay put across reloads.</p>
 <form id="loginForm" novalidate>
 <label for="loginId">QMind ID</label>
-<input id="loginId" type="text" autocomplete="username" placeholder="e.g. qmind-hritik">
+<input id="loginId" type="text" autocomplete="username" placeholder="e.g. qmind-hritik" aria-describedby="loginIdHint loginIdErr">
+<p class="field-err" id="loginIdErr" hidden></p>
 <label for="loginPass">Password</label>
-<input id="loginPass" type="password" autocomplete="current-password" placeholder="Your QMind password">
-<div class="login-err" id="loginErr" role="alert">That ID and password don't match. Check the hint below, or use the demo login button.</div>
+<input id="loginPass" type="password" autocomplete="current-password" placeholder="Your QMind password" aria-describedby="loginPassErr loginErr">
+<p class="field-err" id="loginPassErr" hidden></p>
+<div class="login-err" id="loginErr" role="alert">That ID and password don’t match. Check the hint below, or use the demo login button.</div>
 <div class="login-actions">
 <button type="submit" class="btn btn-primary">Sign in</button>
 <button type="button" class="btn btn-ghost" id="demoLoginBtn">Use demo login</button>
 </div>
 </form>
-<p class="login-hint">Your QMind ID is <code>qmind-hritik</code>. The password isn't shown here — the <b>Use demo login</b> button fills in both fields for you.</p>
+<p class="login-hint" id="loginIdHint">Your QMind ID is <code>qmind-hritik</code>. The password isn't shown here — the <b>Use demo login</b> button fills in both fields for you.</p>
 </div>
 </div>
 
 <header class="topbar" id="top"><div class="wrap topbar-in">
-<div class="logo"><span class="logo-mark" aria-hidden="true">Q</span><span>QMind<span class="logo-tag">Your AI second brain</span></span> </div>
+<a class="logo" href="#top" aria-label="QMind — back to top"><span class="logo-mark" aria-hidden="true">Q</span><span>QMind<span class="logo-tag">Your AI second brain</span></span> </a>
 <nav class="nav" id="mainNav" aria-label="Main">
 <a href="#demo">Workspace</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#actions">Actions</a><a href="#faq">FAQ</a>
 </nav>
 <div class="topbar-actions">
 <a class="btn btn-primary btn-sm open-ws" href="#demo">Open workspace</a>
 <button class="btn btn-ghost btn-sm menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav">Menu</button>
+<button class="btn btn-ghost btn-sm" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
 <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Log out</button>
 </div>
 </div></header>
@@ -439,41 +546,41 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <main class="wrap">
 <!-- HERO -->
 <div class="hero">
-<p class="hero-note">A personal second brain · Built around Hritik Raj's real notes</p>
-
-<h1>Capture every idea.<br>Find it in seconds.</h1>
-<p class="lead">QMind is where scattered notes, links and voice thoughts become a searchable, linked brain — so an idea you saved last month is ready when you need it, in Delhi, in class, or in an interview.</p>
+<h1 tabindex="-1">Capture every idea.<br>Find it in seconds.</h1>
+<p class="lead">Scattered notes, links and voice thoughts become one searchable brain — ready in Delhi, in class, or in an interview.</p>
 
 <form class="capture-card" id="heroCapture">
 <label for="heroInput">Live capture <span>— type an idea and it lands in the workspace below</span></label>
 <input type="text" class="cap-title" id="heroTitle" placeholder="Title — optional; leave blank and QMind uses your first line" aria-label="Note title, optional">
-<textarea id="heroInput" placeholder="Type an idea… e.g. Build a Power BI dashboard from my Reliance Solar inventory data #career #excel"></textarea>
+<textarea id="heroInput" placeholder="Type an idea… e.g. Build a Power BI dashboard from my Reliance Solar inventory data #career #excel" aria-describedby="captureErr"></textarea>
 <div class="capture-row">
 <select id="heroProject" aria-label="Project"><option>Career</option><option>Learning</option><option>QMind</option><option>Life</option><option>Ideas</option></select>
 <input type="text" id="heroTags" placeholder="Tags, comma separated" aria-label="Tags, comma separated">
 <button type="button" class="chip" id="voiceBtn">Voice</button>
 <button type="submit" class="btn btn-primary btn-sm">Capture idea</button>
 </div>
+<p class="field-err" id="captureErr" role="alert" hidden></p>
 <div class="try-row">
 <span>Try one:</span>
 <button type="button" class="chip" data-fill="Revise SQL joins and window functions before applying to BA internships #learning #sql" data-project="Learning" data-tags="learning, sql">SQL revision</button>
 <button type="button" class="chip" data-fill="https://www.internshala.com — check Delhi MIS internships closing this week #career #delhi" data-project="Career" data-tags="career, delhi">Saving a link</button>
 <button type="button" class="chip" data-fill="Idea: turn my solar inventory sheet into a portfolio case study #career #excel" data-project="Career" data-tags="career, excel">Portfolio idea</button>
 </div>
+<p class="kbd-hint"><b>Ctrl/⌘ + Enter</b> captures &nbsp;·&nbsp; press <b>/</b> anywhere to search</p>
 </form>
-<div class="hero-meta"><span><b id="statNotesHero">7</b> notes in your brain</span><span>·</span><span>Saved in this browser, survives reloads</span></div>
+<div class="hero-meta"><span><b id="statNotesHero">7</b> notes in your brain</span><span>Saved in this browser, survives reloads</span></div>
 <div class="margin-note" role="note"><span class="mn-label">Margin note</span><span><b>Saved in this browser — not on a server.</b> Notes and checklist ticks are stored in this browser (localStorage), so they are still here when you reload — nothing is uploaded anywhere. Use <b>Export &amp; Backup</b> in the workspace below to download a JSON or Markdown copy you keep.</span></div>
 </div>
 
 <!-- DEMO -->
 <div class="demo-shell" id="demo">
 <div class="demo-head"><div><strong>Hritik's brain — live workspace</strong> &nbsp;<span class="sub">Add, edit, delete, filter and ask. Everything here is interactive.</span></div>
-<div class="stats">Notes <b id="statNotes">7</b> · Projects <b>5</b> · Tags &amp; links <b id="statLinks">14</b> · Words <b id="statWords">0</b></div></div>
+<div class="stats"><span>Notes <b id="statNotes">7</b></span><span>Projects <b>5</b></span><span>Tags &amp; links <b id="statLinks">14</b></span><span>Words <b id="statWords">0</b></span></div></div>
 <div class="demo-grid">
 <aside class="side">
-<h4>Projects</h4><div id="projList"></div>
-<h4>Filter by tag</h4><div class="tagcloud" id="tagCloud"></div>
-<h4>Smart capture</h4>
+<p class="side-label">Projects</p><div id="projList"></div>
+<p class="side-label">Filter by tag</p><div class="tagcloud" id="tagCloud"></div>
+<p class="side-label">Smart capture</p>
 <p style="font-size:13px;color:var(--muted);margin:0 0 9px">Ways in:</p>
 <div class="smart-list">
 <div><b>Text</b> — type and hit Capture</div>
@@ -481,7 +588,7 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <div><b>Link</b> — paste any URL, QMind files it</div>
 </div>
 <button class="btn btn-ghost btn-sm" style="margin-top:16px;width:100%" id="resetBtn">Reset to original 7 notes</button>
-<h4>Daily review</h4>
+<p class="side-label">Daily review</p>
 <p style="font-size:13px;color:var(--muted);margin:0 0 9px">Tap any time — each tap pulls a different saved note back into view, as often as you like. The count below tracks what you reviewed today.</p>
 <button class="btn btn-primary btn-sm" style="width:100%" id="resurfaceBtn">Resurface a note</button>
 <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0" id="reviewLine">Reviewed today: 0 notes</p>
@@ -500,7 +607,7 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <div id="graphBox"></div>
 <div class="graph-list" id="graphList" aria-label="All notes in the graph"></div>
 <p class="sub" id="graphInfo" style="margin-top:10px">Tip: add two notes with the same #tag and watch them link.</p>
-<div class="chat">
+<div class="chat" id="ask">
 <div class="chat-head"><h4>Ask your brain</h4><p class="sub">Ask about anything you've saved. Try the suggestions.</p></div>
 <div class="chat-log" id="chatLog" aria-live="polite"></div>
 <div class="quick">
@@ -508,12 +615,13 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <button data-q="Summarise my notes">Summarise my brain</button>
 <button data-q="What have I saved about SQL?">SQL notes</button>
 </div>
-<form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask your brain…" aria-label="Ask your brain"><button class="btn btn-primary btn-sm" type="submit">Ask</button></form>
+<form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask your brain…" aria-label="Ask your brain" aria-describedby="chatErr"><button class="btn btn-primary btn-sm" type="submit">Ask</button></form>
+<p class="field-err" id="chatErr" role="alert" hidden></p>
 </div>
 </div>
 </div>
-<div class="export-wrap">
-<div class="exportbar"><div style="flex:1;min-width:200px"><b style="font-size:14.5px">Export &amp; Backup</b><div style="font-size:13px;color:var(--muted)">Your brain is yours. Take it anywhere — no lock-in.</div></div>
+<div class="export-wrap" id="export">
+<div class="exportbar"><div style="flex:1 1 160px;min-width:0"><b style="font-size:14.5px">Export &amp; Backup</b><div style="font-size:13px;color:var(--muted)">Your brain is yours. Take it anywhere — no lock-in.</div></div>
 <button class="btn btn-primary btn-sm" id="exportJson">Download JSON backup</button>
 <button class="btn btn-ghost btn-sm" id="exportMd">Download Markdown</button>
 <button class="btn btn-ghost btn-sm" id="copyMd">Copy as Markdown</button></div>
@@ -552,10 +660,12 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <section class="block" id="actions" style="padding-top:8px">
 <div class="two">
 <div><h2>Ideas to action</h2><p class="intro">A second brain is only useful if ideas leave it. Here's Hritik's starter action list, generated from the notes in his brain. Tap each item as you finish it — ticks are saved.</p>
-<div class="progress" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="actionProg"><i id="actionBar" style="width:0%"></i></div>
+<div class="progress" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="actionProg"><i id="actionBar" style="transform:scaleX(0)"></i></div>
 <p id="actionText"></p>
 <button class="btn btn-ghost btn-sm" id="resetActions">Reset checklist</button></div>
 <div class="checklist" id="checklist"></div>
+<form class="add-todo" id="addTodoForm"><input id="addTodoInput" type="text" placeholder="Add an action — e.g. Apply to the TravClan BA internship" aria-label="Add an action" aria-describedby="todoErr"><button class="btn btn-ghost btn-sm" type="submit">Add action</button></form>
+<p class="field-err" id="todoErr" role="alert" hidden></p>
 </div>
 </section>
 
@@ -563,7 +673,7 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <section class="block" id="faq" style="padding-top:8px">
 <div class="sec-head"><h2>Frequently asked questions</h2></div>
 <div class="faq">
-<details open><summary>Is everything on this page real?</summary><div class="a">Yes. The capture box, notes list, tag filters, search, graph and “Ask your brain” chat all work right here. Add a note at the top and it appears in the workspace, joins the graph, and becomes searchable and askable instantly.</div></details>
+<details><summary>Is everything on this page real?</summary><div class="a">Yes. The capture box, notes list, tag filters, search, graph and “Ask your brain” chat all work right here. Add a note at the top and it appears in the workspace, joins the graph, and becomes searchable and askable instantly.</div></details>
 <details><summary>Is QMind really free?</summary><div class="a">Yes — every feature on this page is free: unlimited capture, projects and tags, graph view, Ask Your Brain, the action checklist and JSON / Markdown export. There are no paid tiers, no premium features and no checkout.</div></details>
 <details><summary>Where is my data stored?</summary><div class="a">Your notes and checklist are saved in this browser using localStorage, so they survive reloads on this device — nothing is uploaded to a server. Use Export &amp; Backup to download a JSON or Markdown file you control as a portable copy. Clearing your browser's site data, or using the Reset button in the workspace, restores the original 7 starter notes.</div></details>
 <details><summary>How does “Ask your brain” answer?</summary><div class="a">It searches your saved notes for the words in your question and answers from those notes — quoting your own projects, tags and plans back to you. It handles questions about Delhi internships, SQL, summaries and your note count, and falls back to showing your most relevant notes.</div></details>
@@ -580,7 +690,7 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <footer><div class="wrap">
 <div class="foot-grid">
 <div class="foot-brand">
-<div class="logo"><span class="logo-mark" aria-hidden="true">Q</span> QMind </div>
+<a class="logo" href="#top" aria-label="QMind — back to top"><span class="logo-mark" aria-hidden="true">Q</span> QMind </a>
 <p>Capture → Organise → Find → Ask → Act. A personal second brain for Hritik Raj — notes, links and ideas, searchable in seconds. Your notes are saved in this browser only; nothing is uploaded to a server.</p>
 </div>
 <div class="foot-col">
@@ -596,13 +706,13 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <a href="https://github.com/quantamyam-design" target="_blank" rel="noopener">GitHub — quantamyam-design (QuantumYam's account)</a>
 <a href="https://www.instagram.com/quantumyam/" target="_blank" rel="noopener">Instagram — @QuantumYam</a>
 <a href="https://x.com/QuantumYam" target="_blank" rel="noopener">X — @QuantumYam</a>
-<a href="#demo">Export &amp; backup</a>
-<a href="#demo">Ask your brain</a>
-<a href="#top">Back to top ↑</a>
+<a href="#export">Export &amp; backup</a>
+<a href="#ask">Ask your brain</a>
+<a href="#top">Back to top</a>
 </div>
 </div>
 <div class="foot-bottom">
-<span>© 2026 QMind — a QuantumYam product · Website 2 of 6 QuantumYam sites (QuantumYam, QMind, QTF359, Bachelors Point POS, Rentit, Traivora)</span>
+<span>© 2026 QMind — a QuantumYam product, website 2 of 6 QuantumYam sites (QuantumYam, QMind, QTF359, Bachelors Point POS, Rentit, Traivora)</span>
 <span>Built for Hritik Raj</span>
 </div>
 </div></footer>
@@ -611,9 +721,10 @@ body.locked .login-screen{display:flex;align-items:flex-start;justify-content:ce
 <div class="modal" id="editModal" role="dialog" aria-modal="true" aria-label="Edit note">
 <div class="modal-card"><h3>Edit note</h3>
 <label for="editTitle">Title</label><textarea id="editTitle" class="title-field" rows="2"></textarea>
-<label for="editBody">Note</label><textarea id="editBody"></textarea>
+<label for="editBody">Note</label><textarea id="editBody" aria-describedby="editErr"></textarea>
 <label for="editProject">Project</label><select id="editProject"><option>Career</option><option>Learning</option><option>QMind</option><option>Life</option><option>Ideas</option></select>
 <label for="editTags">Tags (comma separated)</label><input id="editTags">
+<p class="field-err" id="editErr" role="alert" hidden></p>
 <div class="modal-actions"><button class="btn btn-primary" id="saveEdit">Save changes</button><button class="btn btn-ghost" id="cancelEdit">Cancel</button><button class="btn btn-ghost btn-danger" id="deleteEdit">Delete note</button></div>
 </div></div>
 
@@ -640,20 +751,35 @@ var seedActions=[
 {t:"Rebuild solar inventory as Excel + SQL portfolio project",s:"From note: Reliance Solar case study",done:false},
 {t:"Finish SQL joins + window functions practice set",s:"From note: SQL sprint",done:false},
 {t:"Shortlist 10 Delhi internships to apply to in January",s:"From note: Top Delhi picks",done:true},
-{t:"Apply to Physics Wallah Operations internship",s:"From note: Top Delhi picks · ₹26,000/mo · 6 months · Delhi",done:false},
+{t:"Apply to Physics Wallah Operations internship",s:"From note: Top Delhi picks, ₹26,000/mo, 6 months, Delhi",done:false},
 {t:"Export a backup of this brain",s:"Use Export & Backup in the workspace above",done:false},
 {t:"Turn one QMind note into a shipped page section",s:"From note: QMind product idea",done:false}];
 var LS_NOTES="qmind_notes_v2",LS_ACTIONS="qmind_actions_v2",LS_NEXT="qmind_nextid_v2";
 function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var notes=lsGet(LS_NOTES);if(!Array.isArray(notes)||!notes.length)notes=JSON.parse(JSON.stringify(seed));
-var actions=lsGet(LS_ACTIONS);if(!Array.isArray(actions)||!actions.length)actions=JSON.parse(JSON.stringify(seedActions));
-var nextId=lsGet(LS_NEXT)||8;
+var lsQuotaWarned=false;
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!lsQuotaWarned){lsQuotaWarned=true;toast("Your browser storage is full — export a backup now, then delete old notes to make room.",null,null,true)}return false}}
+var notes=lsGet(LS_NOTES);
+function validNote(n){return n&&typeof n.id==="number"&&typeof n.title==="string"&&typeof n.body==="string"&&typeof n.project==="string"&&Array.isArray(n.tags)}
+function validAction(a){return a&&typeof a.t==="string"&&typeof a.s==="string"&&typeof a.done==="boolean"}
+if(!Array.isArray(notes)||!notes.length)notes=JSON.parse(JSON.stringify(seed));
+else{var keptNotes=notes.filter(validNote);if(keptNotes.length<notes.length){notes=keptNotes.length?keptNotes:JSON.parse(JSON.stringify(seed));setTimeout(function(){toast("A few saved notes were damaged and couldn't be restored — the rest are safe.")},600)}}
+var actions=lsGet(LS_ACTIONS);
+if(!Array.isArray(actions)||!actions.length)actions=JSON.parse(JSON.stringify(seedActions));
+else{var keptActions=actions.filter(validAction);if(keptActions.length<actions.length)actions=keptActions.length?keptActions:JSON.parse(JSON.stringify(seedActions))}
+var nextId=lsGet(LS_NEXT);if(typeof nextId!=="number"||nextId<1)nextId=notes.reduce(function(m,n){return Math.max(m,n.id)},0)+1;
 var activeProject="All", activeTag="All", searchQ="", selectedId=null, editingId=null, resurfacedId=null;
 var sortMode=lsGet("qmind_sort_v2")||"newest";
 function save(){lsSet(LS_NOTES,notes);lsSet(LS_ACTIONS,actions);lsSet(LS_NEXT,nextId)}
 
 function $(id){return document.getElementById(id)}
+/* Run 10 — a11y helpers: inline field errors, focus traps, focus return, reduced-motion scrolling */
+var prefersReducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function scrollToEl(el,block){if(!el)return;el.scrollIntoView({block:block||"center",behavior:prefersReducedMotion?"auto":"smooth"})}
+function setErr(input,errEl,msg){if(errEl){errEl.textContent=msg;errEl.hidden=false}if(input)input.setAttribute("aria-invalid","true")}
+function clearErr(input,errEl){if(errEl){errEl.hidden=true;errEl.textContent=""}if(input)input.removeAttribute("aria-invalid")}
+function trapTab(container,e){if(e.key!=="Tab")return;var f=Array.prototype.filter.call(container.querySelectorAll("button,[href],input,select,textarea,[tabindex]:not([tabindex='-1'])"),function(el){return !el.disabled&&el.offsetParent!==null});if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+var modalOpener=null;
+function restoreFocus(fallback){var t=modalOpener;modalOpener=null;if(t&&document.contains(t)&&t.offsetParent!==null){t.focus();return}if(fallback&&fallback.offsetParent!==null)fallback.focus()}
 var toastTimer=null;
 function toast(msg,actionLabel,actionFn,sticky){var t=$("toast");t.textContent=msg;
 if(actionLabel&&actionFn){var b=document.createElement("button");b.type="button";b.className="toast-act";b.textContent=actionLabel;b.addEventListener("click",function(){actionFn();t.classList.remove("show")});t.appendChild(b)}
@@ -662,6 +788,8 @@ t.classList.add("show");clearTimeout(toastTimer);
 if(!sticky)toastTimer=setTimeout(function(){t.classList.remove("show")},actionLabel?5200:2000)}
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function highlight(text,q){var safe=esc(text);if(!q)return safe;var qEsc=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");if(!qEsc)return safe;try{return safe.replace(new RegExp("("+qEsc+")","gi"),"<mark>$1</mark>")}catch(e){return safe}}
+function linkify(text){return esc(text).replace(/https?:\/\/[^\s<>"')]+/g,function(u){var clean=u.replace(/[.,;:!?]+$/,"");var tail=u.slice(clean.length);return '<a class="ext" href="'+clean+'" target="_blank" rel="noopener">'+clean+'</a>'+tail})}
+function noteBody(n){if(searchQ)return highlight(n.body,searchQ);return linkify(n.body)}
 function linksIn(notesArr){var n=0;notesArr.forEach(function(x){if(/https?:\/\//.test(x.title+" "+x.body))n++});return n}
 function wordCountOf(n){return (n.title+" "+n.body).trim().split(/\s+/).filter(Boolean).length}
 function readTimeOf(w){return w<60?"<1 min read":"~"+Math.max(1,Math.round(w/200))+" min read"}
@@ -678,11 +806,12 @@ return b.id-a.id});
 return list}
 
 var confirmFn=null;
-function confirmDlg(title,msg,okLabel,fn){$("confirmTitle").textContent=title;$("confirmMsg").textContent=msg;$("confirmOk").textContent=okLabel;confirmFn=fn;$("confirmModal").classList.add("open");$("confirmCancel").focus()}
-function closeConfirm(){$("confirmModal").classList.remove("open");confirmFn=null}
+function confirmDlg(title,msg,okLabel,fn){modalOpener=document.activeElement;$("confirmTitle").textContent=title;$("confirmMsg").textContent=msg;$("confirmOk").textContent=okLabel;confirmFn=fn;$("confirmModal").classList.add("open");$("confirmCancel").focus()}
+function closeConfirm(){$("confirmModal").classList.remove("open");confirmFn=null;restoreFocus(document.querySelector("h1"))}
 $("confirmCancel").addEventListener("click",closeConfirm);
 $("confirmOk").addEventListener("click",function(){var fn=confirmFn;closeConfirm();if(fn)fn()});
 $("confirmModal").addEventListener("click",function(e){if(e.target===this)closeConfirm()});
+$("confirmModal").addEventListener("keydown",function(e){trapTab(this,e)});
 
 function render(){
 $("statNotes").textContent=notes.length;$("statNotesHero").textContent=notes.length;
@@ -694,9 +823,14 @@ document.querySelectorAll("[data-proj]").forEach(function(b){b.addEventListener(
 $("tagCloud").innerHTML='<button class="tagbtn'+(activeTag==="All"?" active":"")+'" data-tag="All" aria-pressed="'+(activeTag==="All")+'">All tags</button>'+allTags().map(function(t){return '<button class="tagbtn'+(activeTag===t?" active":"")+'" data-tag="'+esc(t)+'" aria-pressed="'+(activeTag===t)+'">#'+esc(t)+' ('+notes.filter(function(n){return n.tags.indexOf(t)>-1}).length+')</button>'}).join("");
 document.querySelectorAll("[data-tag]").forEach(function(b){b.addEventListener("click",function(){activeTag=b.getAttribute("data-tag");render()})});
 var list=filtered();
-$("resultInfo").textContent="Showing "+list.length+" of "+notes.length+" notes"+(activeProject!=="All"?" · Project: "+activeProject:"")+(activeTag!=="All"?" · Tag: #"+activeTag:"")+(searchQ?' · Search: "'+searchQ+'"':"");
-if(!list.length){$("notesList").innerHTML='<div class="empty">No notes match. Clear the search or pick another tag — or capture a new idea above.</div>'}
-else{$("notesList").innerHTML=list.map(function(n){return '<article class="note'+(n.pinned?" pinned":"")+(n.id===resurfacedId?" resurfaced":"")+'" id="note-'+n.id+'"><div class="note-top"><h3>'+highlight(n.title,searchQ)+'</h3><div class="note-actions"><button class="textbtn" data-pin="'+n.id+'" aria-pressed="'+(!!n.pinned)+'" aria-label="'+(n.pinned?"Unpin note: ":"Pin note: ")+esc(n.title)+'">'+(n.pinned?"Unpin":"Pin")+'</button><button class="textbtn" data-edit="'+n.id+'" aria-label="Edit note: '+esc(n.title)+'">Edit</button><button class="textbtn" data-del="'+n.id+'" aria-label="Delete note: '+esc(n.title)+'">Delete</button></div></div><p>'+highlight(n.body,searchQ)+'</p><div class="note-meta">'+(n.pinned?'<span class="pinmark">PINNED</span>':"")+(n.id===resurfacedId?'<span class="pinmark">RESURFACED TODAY</span>':"")+'<button type="button" class="badge" data-proj-filter="'+esc(n.project)+'" aria-label="Show only '+esc(n.project)+' notes">'+esc(n.project)+'</button>'+n.tags.map(function(t){return '<button type="button" class="tag" data-tag-filter="'+esc(t)+'" aria-label="Show only notes tagged #'+esc(t)+'">#'+esc(t)+'</button>'}).join("")+'<span class="wc">'+wordCountOf(n)+' words · '+readTimeOf(wordCountOf(n))+'</span></div></article>'}).join("")}
+$("resultInfo").textContent="Showing "+list.length+" of "+notes.length+" notes"+(activeProject!=="All"?", project: "+activeProject:"")+(activeTag!=="All"?", tag: #"+activeTag:"")+(searchQ?', search: "'+searchQ+'"':"");
+if(!list.length){
+if(!notes.length){$("notesList").innerHTML='<div class="empty"><b>Your brain is empty</b>Capture your first idea above — it takes about 3 seconds, and it lands here, in the graph, and in search.<br><button class="btn btn-primary btn-sm" type="button" data-empty-capture>Capture an idea</button></div>'}
+else{$("notesList").innerHTML='<div class="empty"><b>No notes match</b>'+(searchQ?'Nothing matches “'+esc(searchQ)+'”':'Nothing matches this filter')+' — try a different word, tag or project.<br><button class="btn btn-primary btn-sm" type="button" data-empty-clear>Clear search &amp; filters</button></div>'}
+var ec=document.querySelector("[data-empty-capture]");if(ec)ec.addEventListener("click",function(){scrollToEl($("heroInput"));$("heroInput").focus()});
+var ex=document.querySelector("[data-empty-clear]");if(ex)ex.addEventListener("click",function(){searchQ="";$("searchInput").value="";activeTag="All";activeProject="All";render();toast("Search and filters cleared — showing all "+notes.length+" notes.")});
+}
+else{$("notesList").innerHTML=list.map(function(n){return '<article class="note'+(n.pinned?" pinned":"")+(n.id===resurfacedId?" resurfaced":"")+'" id="note-'+n.id+'"><div class="note-top"><h3>'+highlight(n.title,searchQ)+'</h3><div class="note-actions"><button class="textbtn" data-pin="'+n.id+'" aria-pressed="'+(!!n.pinned)+'" aria-label="'+(n.pinned?"Unpin note: ":"Pin note: ")+esc(n.title)+'">'+(n.pinned?"Unpin":"Pin")+'</button><button class="textbtn" data-edit="'+n.id+'" aria-label="Edit note: '+esc(n.title)+'">Edit</button><button class="textbtn" data-del="'+n.id+'" aria-label="Delete note: '+esc(n.title)+'">Delete</button></div></div><p>'+noteBody(n)+'</p><div class="note-meta">'+(n.pinned?'<span class="pinmark">Pinned</span>':"")+(n.id===resurfacedId?'<span class="pinmark">Resurfaced today</span>':"")+'<button type="button" class="badge" data-proj-filter="'+esc(n.project)+'" aria-label="Show only '+esc(n.project)+' notes">'+esc(n.project)+'</button>'+n.tags.map(function(t){return '<button type="button" class="tag" data-tag-filter="'+esc(t)+'" aria-label="Show only notes tagged #'+esc(t)+'">#'+esc(t)+'</button>'}).join("")+'<span class="wc">'+wordCountOf(n)+' words, '+readTimeOf(wordCountOf(n))+'</span></div></article>'}).join("")}
 document.querySelectorAll("[data-pin]").forEach(function(b){b.addEventListener("click",function(){togglePin(+b.getAttribute("data-pin"))})});
 document.querySelectorAll("[data-proj-filter]").forEach(function(b){b.addEventListener("click",function(){activeProject=b.getAttribute("data-proj-filter");activeTag="All";render();toast("Showing "+activeProject+" notes — Clear resets the filter.")})});
 document.querySelectorAll("[data-tag-filter]").forEach(function(b){b.addEventListener("click",function(){activeTag=b.getAttribute("data-tag-filter");render();toast("Showing notes tagged #"+activeTag+" — Clear resets the filter.")})});
@@ -716,23 +850,26 @@ ns.forEach(function(n,i){var label=n.title.length>16?n.title.slice(0,15)+"…":n
 svg+="</svg>";$("graphBox").innerHTML=svg;
 $("graphList").innerHTML=ns.map(function(n){return '<button type="button" data-glist="'+n.id+'" title="'+esc(n.title)+'">'+esc(n.title)+' — '+esc(n.project)+'</button>'}).join("");
 document.querySelectorAll("[data-glist]").forEach(function(b){b.addEventListener("click",function(){openNode(+b.getAttribute("data-glist"))})});
-function openNode(id){selectedId=id;resurfacedId=null;activeProject="All";activeTag="All";searchQ="";$("searchInput").value="";render();var n=notes.filter(function(x){return x.id===selectedId})[0];if(n)$("graphInfo").textContent="Selected: “"+n.title+"” — "+n.project+" · #"+n.tags.join(" #");var el=$("note-"+selectedId);if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
+function openNode(id){selectedId=id;resurfacedId=null;activeProject="All";activeTag="All";searchQ="";$("searchInput").value="";render();var n=notes.filter(function(x){return x.id===selectedId})[0];if(n){$("graphInfo").textContent="Selected: “"+n.title+"” — "+n.project+", #"+n.tags.join(" #");toast("Selected: “"+n.title+"” — opened below.")}var el=$("note-"+selectedId);if(el)scrollToEl(el)}
 document.querySelectorAll("[data-node]").forEach(function(g){g.addEventListener("click",function(){openNode(+g.getAttribute("data-node"))});g.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openNode(+g.getAttribute("data-node"))}})});
 }
 function renderActions(){
+if(!actions.length){$("checklist").innerHTML='<div class="empty"><b>No actions yet</b>Every action starts as a note you already saved — add your first one below.</div>'}
+else{
 $("checklist").innerHTML=actions.map(function(a,i){return '<div class="check-row" data-row="'+i+'"><button class="check-item'+(a.done?" done":"")+'" data-act="'+i+'" aria-pressed="'+a.done+'"><span class="box" aria-hidden="true">'+(a.done?"✓":"")+'</span><span><span class="ct">'+esc(a.t)+'</span><br><span class="cs">'+esc(a.s)+'</span></span></button><span class="check-mini-wrap"><button type="button" class="check-mini" data-edit-act="'+i+'" aria-label="Edit to-do: '+esc(a.t)+'">Edit</button><button type="button" class="check-mini" data-del-act="'+i+'" aria-label="Remove to-do: '+esc(a.t)+'">Remove</button></span></div>'}).join("");
-document.querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-act");actions[i].done=!actions[i].done;renderActions()})});
+document.querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-act");actions[i].done=!actions[i].done;renderActions();toast(actions[i].done?"Done — \u201c"+actions[i].t+"\u201d ticked off.":"Unticked — \u201c"+actions[i].t+"\u201d is back on your list.")})});
 document.querySelectorAll("[data-edit-act]").forEach(function(b){b.addEventListener("click",function(){editAction(+b.getAttribute("data-edit-act"))})});
 document.querySelectorAll("[data-del-act]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-del-act");confirmDlg("Remove this to-do?","“"+actions[i].t+"” will be removed from your action list.","Remove",function(){actions.splice(i,1);renderActions();toast("To-do removed.")})})});
-var done=actions.filter(function(a){return a.done}).length,pct=Math.round(done/actions.length*100);
-$("actionBar").style.width=pct+"%";$("actionProg").setAttribute("aria-valuenow",pct);$("actionText").textContent=done+" of "+actions.length+" actions done ("+pct+"%) — your ticks are saved in this browser and survive reloads.";
+}
+var done=actions.filter(function(a){return a.done}).length,pct=actions.length?Math.round(done/actions.length*100):0;
+$("actionBar").style.transform="scaleX("+(pct/100)+")";$("actionProg").setAttribute("aria-valuenow",pct);$("actionText").textContent=done+" of "+actions.length+" actions done ("+pct+"%) — your ticks are saved in this browser and survive reloads.";
 save();
 }
 function editAction(i){
 var row=document.querySelector('[data-row="'+i+'"]');if(!row||!actions[i])return;
 row.innerHTML='<input class="check-edit" id="checkEditInput" value="'+esc(actions[i].t)+'" aria-label="Edit to-do text"><span class="check-mini-wrap"><button type="button" class="check-mini" id="checkEditSave">Save</button><button type="button" class="check-mini" id="checkEditCancel">Cancel</button></span>';
 var inp=row.querySelector("#checkEditInput");inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
-row.querySelector("#checkEditSave").addEventListener("click",function(){var v=inp.value.trim();if(v){actions[i].t=v;save()}renderActions();toast("To-do updated.")});
+row.querySelector("#checkEditSave").addEventListener("click",function(){var v=inp.value.trim();if(!v){toast("Write something first — the to-do can't be blank.");inp.focus();return}actions[i].t=v;save();renderActions();toast("To-do updated.")});
 row.querySelector("#checkEditCancel").addEventListener("click",function(){renderActions()});
 inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();row.querySelector("#checkEditSave").click()}if(ev.key==="Escape"){renderActions()}});
 }
@@ -749,11 +886,14 @@ if(!tags.length)tags=["inbox"];
 return{id:nextId++,title:title||"Untitled note",body:body,project:project,tags:tags,pinned:false};
 }
 function addNote(text,project,tagStr,scroll){
-if(!text.trim()){toast("Type an idea first — the capture box is empty.");return}
-notes.unshift(parseCapture(text,project,tagStr,$("heroTitle").value));
+if(!text.trim()){setErr($("heroInput"),$("captureErr"),"Type an idea first — the capture box is empty.");$("heroInput").focus();return}
+clearErr($("heroInput"),$("captureErr"));
+var nn=parseCapture(text,project,tagStr,$("heroTitle").value);
+notes.unshift(nn);
 activeProject="All";activeTag="All";searchQ="";$("searchInput").value="";
 render();toast("Captured — it's in your brain, graph and search now.");
-if(scroll)$("demo").scrollIntoView({behavior:"smooth"});
+if(scroll)scrollToEl($("demo"),"start");
+var el=$("note-"+nn.id);if(el){el.classList.add("fresh");setTimeout(function(){el.classList.remove("fresh")},2600)}
 }
 /* Daily review — resurface a random note so old ideas get revisited */
 var LS_REVIEW="qmind_review_v2";
@@ -766,12 +906,13 @@ var pool=notes.filter(function(n){return n.id!==selectedId});
 var pick=pool.length?pool[Math.floor(Math.random()*pool.length)]:notes[0];
 selectedId=pick.id;resurfacedId=pick.id;activeProject="All";activeTag="All";searchQ="";$("searchInput").value="";render();
 var s=reviewState();s.count++;lsSet(LS_REVIEW,s);renderReview();
-$("graphInfo").textContent="Resurfaced: “"+pick.title+"” — "+pick.project+" · #"+pick.tags.join(" #");
-var el=$("note-"+pick.id);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.setAttribute("tabindex","-1");el.focus({preventScroll:true})}
+$("graphInfo").textContent="Resurfaced: “"+pick.title+"” — "+pick.project+", #"+pick.tags.join(" #");
+var el=$("note-"+pick.id);if(el){scrollToEl(el);el.setAttribute("tabindex","-1");el.focus({preventScroll:true})}
 toast("Resurfaced: “"+pick.title+"” — tap again any time for another one.");
 }
 $("resurfaceBtn").addEventListener("click",resurfaceNote);
 $("heroCapture").addEventListener("submit",function(e){e.preventDefault();addNote($("heroInput").value,$("heroProject").value,$("heroTags").value,true);$("heroInput").value="";$("heroTitle").value="";$("heroTags").value=""});
+$("heroInput").addEventListener("input",function(){clearErr($("heroInput"),$("captureErr"))});
 document.querySelectorAll("[data-fill]").forEach(function(b){b.addEventListener("click",function(){
 $("heroInput").value=b.getAttribute("data-fill");
 var p=b.getAttribute("data-project");if(p)$("heroProject").value=p;
@@ -783,26 +924,37 @@ function startVoice(){
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){toast("Voice isn't supported in this browser — Chrome on desktop or Android works. Typing works just as well.");return}
 var heard=false,handled=false;
+var vb=$("voiceBtn");
+function stopVoiceUI(){vb.classList.remove("listening");vb.textContent="Voice";vb.disabled=false}
 try{
 var r=new SR();r.lang="en-IN";
 toast("Listening — speak your idea now.");
 r.onresult=function(ev){heard=true;$("heroInput").value=ev.results[0][0].transcript;toast("Got it — hit Capture idea to save it.")};
-r.onerror=function(ev){handled=true;var e=(ev&&ev.error)||"";
+r.onerror=function(ev){handled=true;stopVoiceUI();var e=(ev&&ev.error)||"";
 if(e==="not-allowed"||e==="service-not-allowed"){toast("Microphone access is blocked — allow it in the browser's address-bar prompt, then tap Voice again.","Try again",startVoice)}
 else if(e==="no-speech"){toast("I didn't hear anything — speak a little louder and closer, then try again.","Try again",startVoice)}
 else if(e==="audio-capture"){toast("No microphone was found on this device — typing works just as well.")}
 else if(e==="network"){toast("Voice needs a connection right now — check you're online and try again.","Try again",startVoice)}
 else{toast("Voice didn't work"+(e?" ("+e+")":"")+" — typing works just as well.","Try again",startVoice)}};
-r.onend=function(){if(!heard&&!handled){toast("I didn't hear anything — tap Voice and try again.","Try again",startVoice)}};
+r.onend=function(){stopVoiceUI();if(!heard&&!handled){toast("I didn't hear anything — tap Voice and try again.","Try again",startVoice)}};
+vb.classList.add("listening");vb.textContent="Listening…";vb.disabled=true;
 r.start();
-}catch(err){toast("Voice couldn't start in this browser — typing works just as well.")}
+}catch(err){stopVoiceUI();toast("Voice couldn't start in this browser — typing works just as well.")}
 }
 $("voiceBtn").addEventListener("click",startVoice);
 function togglePin(id){var n=notes.filter(function(x){return x.id===id})[0];if(!n)return;n.pinned=!n.pinned;save();render();toast(n.pinned?"Pinned — it stays on top now.":"Unpinned.")}
 $("sortSelect").value=sortMode;
 $("sortSelect").addEventListener("change",function(e){sortMode=e.target.value;lsSet("qmind_sort_v2",sortMode);render()});
 $("searchInput").addEventListener("input",function(e){searchQ=e.target.value;render()});
-$("clearSearch").addEventListener("click",function(){searchQ="";$("searchInput").value="";activeTag="All";activeProject="All";render()});
+$("searchInput").addEventListener("keydown",function(e){if(e.key==="Escape"&&this.value){this.value="";searchQ="";render()}});
+/* Keyboard-first Operate: Ctrl/Cmd+Enter captures, / focuses search */
+$("heroInput").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();if($("heroCapture").requestSubmit)$("heroCapture").requestSubmit();else $("heroCapture").dispatchEvent(new Event("submit",{cancelable:true}))}});
+document.addEventListener("keydown",function(e){
+if(e.key!=="/")return;
+var t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT");
+if(!typing&&!$("editModal").classList.contains("open")&&!$("confirmModal").classList.contains("open")){e.preventDefault();scrollToEl($("demo"),"start");$("searchInput").focus()}
+});
+$("clearSearch").addEventListener("click",function(){searchQ="";$("searchInput").value="";activeTag="All";activeProject="All";render();toast("Search and filters cleared — showing all "+notes.length+" notes.")});
 $("resetBtn").addEventListener("click",function(){confirmDlg("Reset to the original 7 notes?","This deletes every note you added, clears your pins and checklist ticks, and restores the 7 starter notes and the starter checklist. Export a backup first if you want to keep your notes.","Reset everything",function(){notes=JSON.parse(JSON.stringify(seed));actions=JSON.parse(JSON.stringify(seedActions));nextId=8;activeProject="All";activeTag="All";searchQ="";$("searchInput").value="";selectedId=null;resurfacedId=null;save();render();renderReview();toast("Reset done — back to the original 7 notes and starter checklist.")})});
 var lastDeleted=null;
 function doDelete(id){var idx=-1;notes.forEach(function(n,i){if(n.id===id)idx=i});if(idx===-1)return;
@@ -816,18 +968,23 @@ if(notes.some(function(n){return n.id===lastDeleted.note.id})){lastDeleted=null;
 notes.splice(Math.min(lastDeleted.index,notes.length),0,lastDeleted.note);lastDeleted=null;save();render();toast("Note restored.")},true)}
 function delNote(id){var n=notes.filter(function(x){return x.id===id})[0];if(!n)return;
 confirmDlg("Delete this note?","“"+n.title+"” will be removed from your brain. You can undo it straight after, from the toast that appears.","Delete note",function(){doDelete(id)})}
-function openEdit(id){var n=notes.filter(function(x){return x.id===id})[0];if(!n)return;editingId=id;$("editTitle").value=n.title;$("editBody").value=n.body;$("editProject").value=n.project;$("editTags").value=n.tags.join(", ");$("editModal").classList.add("open");$("editTitle").focus()}
-function closeEdit(){$("editModal").classList.remove("open");editingId=null}
+function openEdit(id){var n=notes.filter(function(x){return x.id===id})[0];if(!n)return;editingId=id;modalOpener=document.activeElement;$("editTitle").value=n.title;$("editBody").value=n.body;$("editProject").value=n.project;$("editTags").value=n.tags.join(", ");clearErr($("editBody"),$("editErr"));$("editModal").classList.add("open");$("editTitle").focus()}
+function closeEdit(){if(!$("editModal").classList.contains("open"))return;$("editModal").classList.remove("open");editingId=null;if(!$("confirmModal").classList.contains("open"))restoreFocus(document.querySelector("h1"))}
 $("cancelEdit").addEventListener("click",closeEdit);
-$("saveEdit").addEventListener("click",function(){var n=notes.filter(function(x){return x.id===editingId})[0];if(!n)return;n.title=$("editTitle").value.trim()||n.title;n.body=$("editBody").value;n.project=$("editProject").value;n.tags=$("editTags").value.split(",").map(function(t){return t.trim().toLowerCase().replace(/^#/,"")}).filter(Boolean);closeEdit();render();toast("Note updated.")});
+$("saveEdit").addEventListener("click",function(){var n=notes.filter(function(x){return x.id===editingId})[0];if(!n)return;var t=$("editTitle").value.trim(),b=$("editBody").value.trim();if(!t&&!b){setErr($("editBody"),$("editErr"),"A note needs a title or some text — add one before saving.");$("editBody").focus();return}clearErr($("editBody"),$("editErr"));n.title=t||n.title;n.body=$("editBody").value;n.project=$("editProject").value;n.tags=$("editTags").value.split(",").map(function(t){return t.trim().toLowerCase().replace(/^#/,"")}).filter(Boolean);closeEdit();render();toast("Note updated.")});
+$("editBody").addEventListener("input",function(){clearErr(this,$("editErr"))});
+$("editTitle").addEventListener("input",function(){clearErr($("editBody"),$("editErr"))});
+$("editModal").addEventListener("keydown",function(e){trapTab(this,e)});
 $("deleteEdit").addEventListener("click",function(){if(editingId)delNote(editingId);closeEdit()});
 $("editModal").addEventListener("click",function(e){if(e.target===this)closeEdit()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("confirmModal").classList.contains("open"))closeConfirm();else if($("editModal").classList.contains("open"))closeEdit()}});
 $("resetActions").addEventListener("click",function(){actions.forEach(function(a){a.done=false});renderActions();toast("Checklist reset.")});
-function download(name,content,type){var b=new Blob([content],{type:type});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},800)}
+$("addTodoForm").addEventListener("submit",function(e){e.preventDefault();var v=$("addTodoInput").value.trim();if(!v){setErr($("addTodoInput"),$("todoErr"),"Type the action first — e.g. Apply to the TravClan BA internship.");$("addTodoInput").focus();return}clearErr($("addTodoInput"),$("todoErr"));actions.push({t:v,s:"Added by you",done:false});save();renderActions();$("addTodoInput").value="";toast("Action added — tick it off when it's done.")});
+$("addTodoInput").addEventListener("input",function(){clearErr(this,$("todoErr"))});
+function download(name,content,type){try{var b=new Blob([content],{type:type});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},800);return true}catch(err){toast("Download failed — your browser blocked the file. Try again, or use Copy as Markdown instead.",null,null,true);return false}}
 function toMd(){return "# QMind — Hritik Raj's Brain\nExported "+new Date().toLocaleDateString("en-IN")+"\n\n"+notes.map(function(n){return "## "+n.title+"\nProject: "+n.project+" · Tags: "+n.tags.map(function(t){return "#"+t}).join(" ")+"\n\n"+n.body+"\n"}).join("\n")}
-$("exportJson").addEventListener("click",function(){download("qmind-backup.json",JSON.stringify({app:"QMind",owner:"Hritik Raj",exported:new Date().toISOString(),notes:notes},null,2),"application/json");toast("JSON backup downloaded — "+notes.length+" notes.")});
-$("exportMd").addEventListener("click",function(){download("qmind-notes.md",toMd(),"text/markdown");toast("Markdown downloaded — ready for Notion / Obsidian.")});
+$("exportJson").addEventListener("click",function(){if(download("qmind-backup.json",JSON.stringify({app:"QMind",owner:"Hritik Raj",exported:new Date().toISOString(),notes:notes},null,2),"application/json"))toast("JSON backup downloaded — "+notes.length+" notes.")});
+$("exportMd").addEventListener("click",function(){if(download("qmind-notes.md",toMd(),"text/markdown"))toast("Markdown downloaded — ready for Notion / Obsidian.")});
 $("copyMd").addEventListener("click",function(){var md=toMd();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast("Markdown copied to clipboard.")},function(){toast("Copy blocked by browser — use Download instead.")})}else{toast("Copy not available here — use Download instead.")}});
 function botReply(q){
 var s=q.toLowerCase();
@@ -842,16 +999,36 @@ return "I searched your "+notes.length+" notes and didn't find a strong match fo
 }
 function pushMsg(html,me){var d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.innerHTML=html;var log=$("chatLog");log.appendChild(d);if(me||d.offsetHeight<=log.clientHeight-24){log.scrollTop=log.scrollHeight}else{log.scrollTop=Math.max(0,d.offsetTop-log.offsetTop-12)}}
 pushMsg("Namaste Hritik — I'm your brain, not a generic chatbot: I only answer from <b>your "+notes.length+" saved notes</b>. Ask me about your Delhi plan, SQL sprint, or say “summarise my notes”.",false);
-$("chatForm").addEventListener("submit",function(e){e.preventDefault();var v=$("chatInput").value.trim();if(!v)return;$("chatInput").value="";pushMsg(esc(v),true);var r=botReply(v);setTimeout(function(){pushMsg(r,false)},350)});
+$("chatForm").addEventListener("submit",function(e){e.preventDefault();var v=$("chatInput").value.trim();if(!v){setErr($("chatInput"),$("chatErr"),"Type a question first — ask about Delhi, SQL, solar, or your notes.");$("chatInput").focus();return}clearErr($("chatInput"),$("chatErr"));$("chatInput").value="";pushMsg(esc(v),true);var r=botReply(v);setTimeout(function(){pushMsg(r,false)},350)});
+$("chatInput").addEventListener("input",function(){clearErr(this,$("chatErr"))});
 document.querySelectorAll("[data-q]").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-q");pushMsg(esc(v),true);setTimeout(function(){pushMsg(botReply(v),false)},350)})});
 
 /* Login gate — QMind-only credentials, kept in-session */
+/* Theme toggle (A3) — manual light/dark, persisted in localStorage; no stored choice follows the OS preference */
+var LS_THEME="qmind_theme_v2";
+function applyTheme(t){var root=document.documentElement;if(t==="dark"||t==="light"){root.setAttribute("data-theme",t)}else{root.removeAttribute("data-theme")}
+var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+var btn=$("themeToggle");if(btn){btn.textContent=dark?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",dark?"true":"false");btn.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode")}}
+function initTheme(){var saved=null;try{saved=localStorage.getItem(LS_THEME)}catch(e){}applyTheme(saved||null)}
+$("themeToggle").addEventListener("click",function(){var cur=document.documentElement.getAttribute("data-theme");
+var next=cur==="dark"?"light":(cur==="light"?"dark":(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark"));
+try{localStorage.setItem(LS_THEME,next)}catch(e){}applyTheme(next);toast(next==="dark"?"Dark mode on — glass panels go dark.":"Light mode on.")});
+initTheme();
 var QMIND_ID="qmind-hritik",QMIND_PASS="QMind@2026Free";
-function unlock(){document.body.classList.remove("locked");try{sessionStorage.setItem("qmind_auth","1")}catch(e){}}
+function unlock(){document.body.classList.remove("locked");try{sessionStorage.setItem("qmind_auth","1")}catch(e){}var h=document.querySelector("h1");if(h)h.focus()}
 function lock(){document.body.classList.add("locked");try{sessionStorage.removeItem("qmind_auth")}catch(e){}$("loginPass").value="";$("loginId").value="";$("loginId").focus()}
 try{if(sessionStorage.getItem("qmind_auth")==="1")document.body.classList.remove("locked")}catch(e){}
-$("demoLoginBtn").addEventListener("click",function(){$("loginId").value=QMIND_ID;$("loginPass").value=QMIND_PASS;$("loginErr").classList.remove("show");toast("Demo login filled in — hit Sign in.");$("loginForm").querySelector('button[type="submit"]').focus()});
-$("loginForm").addEventListener("submit",function(e){e.preventDefault();var id=$("loginId").value.trim(),pw=$("loginPass").value;if(id===QMIND_ID&&pw===QMIND_PASS){$("loginErr").classList.remove("show");unlock();render();toast("Welcome back, Hritik — your brain is open.")}else{$("loginErr").classList.add("show");$("loginPass").select()}});
+$("demoLoginBtn").addEventListener("click",function(){$("loginId").value=QMIND_ID;$("loginPass").value=QMIND_PASS;$("loginErr").classList.remove("show");clearErr($("loginId"),$("loginIdErr"));clearErr($("loginPass"),$("loginPassErr"));toast("Demo login filled in — hit Sign in.");$("loginForm").querySelector('button[type="submit"]').focus()});
+$("loginId").addEventListener("blur",function(){if(!this.value.trim())setErr(this,$("loginIdErr"),"Enter your QMind ID — it's qmind-hritik.")});
+$("loginId").addEventListener("input",function(){clearErr(this,$("loginIdErr"))});
+$("loginPass").addEventListener("blur",function(){if(!this.value)setErr(this,$("loginPassErr"),"Enter your password — or use the demo login button.")});
+$("loginPass").addEventListener("input",function(){clearErr(this,$("loginPassErr"));$("loginErr").classList.remove("show")});
+$("loginScreen").addEventListener("keydown",function(e){trapTab(this,e)});
+$("loginForm").addEventListener("submit",function(e){e.preventDefault();var id=$("loginId").value.trim(),pw=$("loginPass").value,firstBad=null;
+if(!id){setErr($("loginId"),$("loginIdErr"),"Enter your QMind ID — it's qmind-hritik.");firstBad=firstBad||$("loginId")}
+if(!pw){setErr($("loginPass"),$("loginPassErr"),"Enter your password — or use the demo login button.");firstBad=firstBad||$("loginPass")}
+if(firstBad){$("loginErr").classList.remove("show");firstBad.focus();return}
+if(id===QMIND_ID&&pw===QMIND_PASS){$("loginErr").classList.remove("show");clearErr($("loginId"),$("loginIdErr"));clearErr($("loginPass"),$("loginPassErr"));unlock();render();toast("Welcome back, Hritik — your brain is open.")}else{$("loginErr").classList.add("show");$("loginPass").setAttribute("aria-invalid","true");$("loginPass").focus();$("loginPass").select()}});
 $("logoutBtn").addEventListener("click",function(){confirmDlg("Log out of QMind?","Your notes stay saved in this browser — they live on this device, not in an account, so nothing is lost. Sign back in with your QMind ID any time.","Log out",function(){lock();window.scrollTo(0,0);toast("Logged out — your notes stay saved in this browser.")})});
 save();
 render();
@@ -860,8 +1037,11 @@ renderReview();
 <script>
 /* Mobile menu: the nav collapses behind a Menu button on narrow screens */
 (function(){var b=document.getElementById("menuBtn"),n=document.getElementById("mainNav");if(!b||!n)return;
-b.addEventListener("click",function(){var open=n.classList.toggle("open");b.setAttribute("aria-expanded",open?"true":"false")});
-n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false")}});
+function closeMenu(){n.classList.remove("open");b.setAttribute("aria-expanded","false")}
+b.addEventListener("click",function(e){e.stopPropagation();var open=n.classList.toggle("open");b.setAttribute("aria-expanded",open?"true":"false")});
+n.addEventListener("click",function(e){if(e.target.tagName==="A")closeMenu()});
+document.addEventListener("click",function(e){if(n.classList.contains("open")&&!n.contains(e.target)&&e.target!==b)closeMenu()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&n.classList.contains("open")){closeMenu();b.focus()}});
 })();
 /* Header: shadow on scroll + highlight the nav link for the section in view */
 (function(){
