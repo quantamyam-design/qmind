@@ -8,6 +8,7 @@ Motion: nothing animates on load; state changes only, 140ms. Memorable element: 
 Hallmark run 8 (30 Nov 2026): hero tightened to one sentence, headings sentence case, middle-dot meta joins removed, notes are ruled index rows (no card-in-card), overflow-x:clip, dead free-badge CSS removed.
 Impeccable run 9 (30 Nov 2026): Operate polish — Ctrl/Cmd+Enter capture, / focuses search, saved links clickable in notes, actionable empty states, add-your-own to-dos, localStorage validation + quota warning, voice listening state, new-note flash.
 Run 10 (30 Nov 2026, UI/UX Pro Max): accessibility + touch + feedback — 44px targets on every button/nav/chip, scroll-padding under the frosted topbar, inline validation with aria-describedby on every form, focus traps + focus return on the login gate and modals, visible focus rings on capture fields and graph nodes, sub-12px text raised to 12px, reduced-motion respected in JS scrolling.
+Phase 1c (30 Nov 2026): PWA — manifest.json + sw.js (offline app shell) + icons, installable on Android/iOS, works offline after first visit.
 Phase 1b (30 Nov 2026): per-client export (notes + mentioning actions, Markdown + JSON) in the Export & Backup section.
 Phase 1 (30 Nov 2026): client workspace (clients list, add client, link notes, filter), meeting note template, due dates + Today view (All / Due today / Overdue) on the checklist. Logic for capture/search/graph/ask untouched.
 Glass pass 2 (30 Nov 2026, user feedback): phone scroll-lag fix (no backdrop-filter on scrolled cards, blobs frozen + smaller) + 60/20/12/8 colours (cream 60, brick 20, green 12, amber 8; violet/peach blobs dropped).
@@ -21,6 +22,13 @@ Run 12 (30 Nov 2026, humanizer): copy pass — em-dash overload, not-X-but-Y con
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <meta name="description" content="QMind is Hritik Raj's personal second brain: capture notes, links and voice thoughts, then find and ask across them. Saved in your browser, nothing uploaded."/>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#9C3A24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="QMind">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%239C3A24'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23F6F7F2' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E">
 <title>QMind: Your AI Second Brain</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -723,6 +731,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 <div class="faq">
 <details><summary>Is everything on this page real?</summary><div class="a">Yes. The capture box, notes list, tag filters, search, graph and “Ask your brain” chat all work right here. Add a note at the top and it appears in the workspace, joins the graph, and becomes searchable and askable right away.</div></details>
 <details><summary>Is QMind really free?</summary><div class="a">Yes. Every feature on this page is free: unlimited capture, projects and tags, graph view, Ask Your Brain, the action checklist and JSON / Markdown export. There are no paid tiers, no premium features and no checkout.</div></details>
+<details><summary>Can I install QMind as an app?</summary><div class="a">Yes. On Android, open QMind in Chrome, tap the menu and choose "Install app" or "Add to Home screen". On iPhone, tap Share and choose "Add to Home Screen". After the first visit it opens full-screen like an app and works offline — your notes are already stored on the device.</div></details>
 <details><summary>Where is my data stored?</summary><div class="a">Your notes and checklist are saved in this browser using localStorage, so they survive reloads on this device. Nothing is uploaded to a server. Use Export &amp; Backup to download a JSON or Markdown file as a portable copy you control. Clearing your browser's site data, or using the Reset button in the workspace, restores the original 7 starter notes.</div></details>
 <details><summary>How does “Ask your brain” answer?</summary><div class="a">It searches your saved notes for the words in your question and answers from those notes, quoting your own projects, tags and plans back to you. It handles questions about Delhi internships, SQL, summaries and your note count, and falls back to showing your most relevant notes.</div></details>
 <details><summary>How does voice capture work?</summary><div class="a">Tap Voice in the capture box and speak. If your browser supports speech recognition (Chrome does), your words land in the box ready to capture. On browsers without it, QMind tells you, and you can type instead.</div></details>
@@ -1138,6 +1147,8 @@ $("logoutBtn").addEventListener("click",function(){confirmDlg("Log out of QMind?
 save();
 render();
 renderReview();
+/* PWA: installable + offline. Registration failure (e.g. file:// preview) is silent — the site still works. */
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}
 </script>
 <script>
 /* Mobile menu: the nav collapses behind a Menu button on narrow screens */
