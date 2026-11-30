@@ -8,6 +8,7 @@ Motion: nothing animates on load; state changes only, 140ms. Memorable element: 
 Hallmark run 8 (30 Nov 2026): hero tightened to one sentence, headings sentence case, middle-dot meta joins removed, notes are ruled index rows (no card-in-card), overflow-x:clip, dead free-badge CSS removed.
 Impeccable run 9 (30 Nov 2026): Operate polish — Ctrl/Cmd+Enter capture, / focuses search, saved links clickable in notes, actionable empty states, add-your-own to-dos, localStorage validation + quota warning, voice listening state, new-note flash.
 Run 10 (30 Nov 2026, UI/UX Pro Max): accessibility + touch + feedback — 44px targets on every button/nav/chip, scroll-padding under the frosted topbar, inline validation with aria-describedby on every form, focus traps + focus return on the login gate and modals, visible focus rings on capture fields and graph nodes, sub-12px text raised to 12px, reduced-motion respected in JS scrolling.
+Phase 1b (30 Nov 2026): per-client export (notes + mentioning actions, Markdown + JSON) in the Export & Backup section.
 Phase 1 (30 Nov 2026): client workspace (clients list, add client, link notes, filter), meeting note template, due dates + Today view (All / Due today / Overdue) on the checklist. Logic for capture/search/graph/ask untouched.
 Glass pass 2 (30 Nov 2026, user feedback): phone scroll-lag fix (no backdrop-filter on scrolled cards, blobs frozen + smaller) + 60/20/12/8 colours (cream 60, brick 20, green 12, amber 8; violet/peach blobs dropped).
 Glass pass (30 Nov 2026, glassmorphism-first): mesh-gradient blobs, glass cards/topbar/modals/toast, dark-mode toggle, toast moved bottom-center, FAQ all collapsed. Logic untouched.
@@ -365,6 +366,7 @@ section.block{padding:64px 0}
 .check-row{flex-wrap:wrap}
 #checkEditDue{flex:0 1 150px}
 #addTodoDue{max-width:170px}
+#exportClient{min-height:46px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px;background:var(--surface);color:var(--ink)}
 
 /* FAQ — ruled rows */
 .faq{max-width:860px;margin:0 auto;border-top:0}
@@ -665,6 +667,10 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 <button class="btn btn-primary btn-sm" id="exportJson">Download JSON backup</button>
 <button class="btn btn-ghost btn-sm" id="exportMd">Download Markdown</button>
 <button class="btn btn-ghost btn-sm" id="copyMd">Copy as Markdown</button></div>
+<div class="exportbar" style="margin-top:12px"><label for="exportClient" style="font-size:13.5px;font-weight:700">Export one client</label>
+<select id="exportClient" aria-label="Client to export"></select>
+<button class="btn btn-ghost btn-sm" id="exportClientMd">Download client Markdown</button>
+<button class="btn btn-ghost btn-sm" id="exportClientJson">Download client JSON</button></div>
 </div>
 </div>
 <p class="session-line">Your notes and checklist are saved in this browser and survive reloads. Use Export &amp; Backup above for a portable copy, or Reset in the sidebar to restore the original 7 notes.</p>
@@ -886,6 +892,7 @@ if(activeClient!=="All"&&!clients.some(function(c){return c.name===activeClient}
 $("clientList").innerHTML='<button class="proj'+(activeClient==="All"?" active":"")+'" data-client="All" aria-pressed="'+(activeClient==="All")+'"><span>All clients</span><span class="count">'+notes.length+'</span></button>'+clients.map(function(c){var n=notes.filter(function(x){return x.client===c.name}).length;return '<button class="proj'+(activeClient===c.name?" active":"")+'" data-client="'+esc(c.name)+'" aria-pressed="'+(activeClient===c.name)+'"><span><span class="client-dot" style="background:'+c.color+'"></span>'+esc(c.name)+'</span><span class="count">'+n+'</span></button>'}).join("");
 document.querySelectorAll("[data-client]").forEach(function(b){b.addEventListener("click",function(){activeClient=b.getAttribute("data-client");render()})});
 var hc=$("heroClient");var hv=hc.value;hc.innerHTML='<option value="">No client</option>'+clients.map(function(c){return '<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>'}).join("");hc.value=clients.some(function(c){return c.name===hv})?hv:"";
+var xc=$("exportClient");var xv=xc.value;xc.innerHTML=clients.map(function(c){return '<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>'}).join("");xc.value=clients.some(function(c){return c.name===xv})?xv:(activeClient!=="All"?activeClient:clients[0].name);
 $("tagCloud").innerHTML='<button class="tagbtn'+(activeTag==="All"?" active":"")+'" data-tag="All" aria-pressed="'+(activeTag==="All")+'">All tags</button>'+allTags().map(function(t){return '<button class="tagbtn'+(activeTag===t?" active":"")+'" data-tag="'+esc(t)+'" aria-pressed="'+(activeTag===t)+'">#'+esc(t)+' ('+notes.filter(function(n){return n.tags.indexOf(t)>-1}).length+')</button>'}).join("");
 document.querySelectorAll("[data-tag]").forEach(function(b){b.addEventListener("click",function(){activeTag=b.getAttribute("data-tag");render()})});
 var list=filtered();
@@ -1075,6 +1082,14 @@ function download(name,content,type){try{var b=new Blob([content],{type:type});v
 function toMd(){return "# QMind — Hritik Raj's Brain\nExported "+new Date().toLocaleDateString("en-IN")+"\n\n"+notes.map(function(n){return "## "+n.title+"\nProject: "+n.project+" · Tags: "+n.tags.map(function(t){return "#"+t}).join(" ")+"\n\n"+n.body+"\n"}).join("\n")}
 $("exportJson").addEventListener("click",function(){if(download("qmind-backup.json",JSON.stringify({app:"QMind",owner:"Hritik Raj",exported:new Date().toISOString(),notes:notes},null,2),"application/json"))toast("JSON backup downloaded. "+notes.length+" notes.")});
 $("exportMd").addEventListener("click",function(){if(download("qmind-notes.md",toMd(),"text/markdown"))toast("Markdown downloaded. Ready for Notion / Obsidian.")});
+/* Per-client export: one client's notes as a shareable summary, plus actions that mention them. */
+function slugify(v){return v.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"client"}
+function clientNotes(name){return notes.filter(function(n){return n.client===name})}
+function clientActions(name){var q=name.toLowerCase();return actions.filter(function(a){return (a.t+" "+a.s).toLowerCase().indexOf(q)>-1})}
+function clientMd(name){var ns=clientNotes(name),as=clientActions(name);var out="# "+name+" — QMind export\nExported "+new Date().toLocaleDateString("en-IN")+"\nNotes: "+ns.length+" · Actions mentioning "+name+": "+as.length+"\n\n## Notes\n";out+=ns.length?ns.map(function(n){return "### "+n.title+"\nProject: "+n.project+" · Tags: "+n.tags.map(function(t){return "#"+t}).join(" ")+"\n\n"+n.body+"\n"}).join("\n"):"No notes linked to "+name+" yet.\n";out+="\n## Actions mentioning "+name+"\n";out+=as.length?as.map(function(a){return "- ["+(a.done?"x":" ")+"] "+a.t+(a.due?" (Due "+fmtDue(a.due)+")":"")+" — "+a.s}).join("\n"):"None.\n";return out}
+function exportClient(kind){var name=$("exportClient").value;if(!name){toast("Add a client first, then export.");return}var ns=clientNotes(name),as=clientActions(name);if(!ns.length&&!as.length){toast("Nothing to export for "+name+" yet — link a note to them first, from the capture box or Edit.");return}var slug=slugify(name);if(kind==="md"){if(download("qmind-"+slug+"-notes.md",clientMd(name),"text/markdown"))toast(name+" exported: "+ns.length+" notes, "+as.length+" actions. Ready to send.")}else{if(download("qmind-"+slug+".json",JSON.stringify({app:"QMind",client:name,exported:new Date().toISOString(),notes:ns,actions:as},null,2),"application/json"))toast(name+" exported as JSON: "+ns.length+" notes, "+as.length+" actions.")}}
+$("exportClientMd").addEventListener("click",function(){exportClient("md")});
+$("exportClientJson").addEventListener("click",function(){exportClient("json")});
 $("copyMd").addEventListener("click",function(){var md=toMd();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast("Markdown copied to clipboard.")},function(){toast("Copy blocked by browser. Use Download instead.")})}else{toast("Copy not available here. Use Download instead.")}});
 function botReply(q){
 var s=q.toLowerCase();
