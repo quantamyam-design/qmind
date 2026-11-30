@@ -823,7 +823,11 @@ if(!Array.isArray(clients)||!clients.length)clients=JSON.parse(JSON.stringify(se
 else{var keptClients=clients.filter(validClient);if(keptClients.length)clients=keptClients;else clients=JSON.parse(JSON.stringify(seedClients))}
 function clientColor(name){var c=clients.filter(function(x){return x.name===name})[0];return c?c.color:"#5F5A4E"}
 notes.forEach(function(n){if(typeof n.client!=="string")n.client=""});
-actions.forEach(function(a){if(typeof a.due==="undefined"){var sd=seedActions.filter(function(x){return x.t===a.t})[0];a.due=(sd&&sd.due)?sd.due:""}else if(typeof a.due!=="string")a.due=""});
+/* One-time due migration: the first Phase 1 load already wrote due:"" into saved actions (renderActions saves on load), so "undefined" alone never matches returning visitors. A flag makes the backfill run exactly once; clearing a due after that stays cleared. */
+var LS_DUE_MIG="qmind_due_migrated_v1";
+var dueMigrated=lsGet(LS_DUE_MIG);
+actions.forEach(function(a){if(typeof a.due!=="string")a.due="";if(!dueMigrated&&!a.due){var sd=seedActions.filter(function(x){return x.t===a.t})[0];if(sd&&sd.due)a.due=sd.due}});
+if(!dueMigrated)lsSet(LS_DUE_MIG,true);
 var activeProject="All", activeTag="All", activeClient="All", actionFilter="all", searchQ="", selectedId=null, editingId=null, resurfacedId=null;
 var sortMode=lsGet("qmind_sort_v2")||"newest";
 function save(){lsSet(LS_NOTES,notes);lsSet(LS_ACTIONS,actions);lsSet(LS_NEXT,nextId);lsSet(LS_CLIENTS,clients)}
