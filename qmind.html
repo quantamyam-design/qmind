@@ -88,7 +88,7 @@ Skill-hunt apply (2 Dec 2026, 30 skills read — better-typography, better-color
   --font-display:"Zilla Slab",Georgia,serif; --font-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",monospace;
   --shadow-ink:34,32,27;
   /* Run 22 (unslop-avivgerz): one motion contract — 140ms, Linear easing — for every state transition */
-  --dur:140ms; --ease:cubic-bezier(0.25,0.46,0.45,0.94);
+  --dur:140ms; --ease:cubic-bezier(0.25,0.46,0.45,0.94); --ease-spring:cubic-bezier(.34,1.56,.64,1);
   /* Run 29 (hyperframes, principles only — no CLI, no telemetry): timeline tokens. One ease for all timeline motion; beats are index × --tl-step. The run-22 --dur/--ease state contract is untouched. */
   --t1:80ms; --t2:140ms; --t3:220ms; --t4:320ms;
   --ease-out:cubic-bezier(0.22,1,0.36,1);
@@ -287,10 +287,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .note.fresh .note-top h3{animation:tl-clip-in var(--t3) var(--ease-out) 60ms both}
 .note.fresh .note-body>p{animation:tl-clip-in var(--t3) var(--ease-out) 120ms both}
 .note.fresh .note-meta{animation:tl-clip-in var(--t3) var(--ease-out) 180ms both}
-.note.fresh .fresh-mark{animation:tl-mark-in var(--t2) var(--ease-out) 240ms both}
+.note.fresh .fresh-mark{animation:tl-mark-in var(--t2) var(--ease-spring) 240ms both}
 /* Filter/sort timeline: notes and actions enter as clips, 60ms apart, first eight only (index capped in JS). Search typing does not re-stage. */
 .tl-list .note,.tl-list .check-row{animation:tl-clip-in var(--t3) var(--ease-out) both;animation-delay:calc(var(--i,0)*var(--tl-step))}
 #statNotes.tl-tick{animation:tl-tick var(--t4) var(--ease-out) both}
+/* List B #11 (motion-framer): exit animation (AnimatePresence) — a deleted note fades/scales out before render() removes it. */
+.note.note-exit{transition:opacity 180ms var(--ease),transform 180ms var(--ease);opacity:0;transform:translateY(-6px) scale(.98)}
 /* "How a note travels": the diagram plays as a timeline when scrolled into view — nodes and connectors in journey order. */
 .tl-armed .flow-svg g,.tl-armed .flow-svg line,.tl-armed .flow-svg .fl-mask,.tl-armed .flow-svg .fl-label{opacity:0}
 .tl-armed .flow-svg g{transform:translateY(6px)}
@@ -1907,12 +1909,15 @@ var lastDeleted=null;
 function doDelete(id){var idx=-1;notes.forEach(function(n,i){if(n.id===id)idx=i});if(idx===-1)return;
 lastDeleted={note:notes[idx],index:idx};
 var wasSelected=selectedId===id;
-notes.splice(idx,1);
+/* List B #11 (motion-framer): exit animation — the card fades/scales out for 180ms before the splice+render removes it, so the toast/Undo only appears after the removal lands (no Undo race). Reduced motion skips the wait. */
+var finish=function(){notes.splice(idx,1);
 if(wasSelected){selectedId=null;resurfacedId=null;$("graphInfo").textContent="Tip: add two notes with the same #tag and watch them link."}
 render();playSound("delete");
 toast("Note deleted.","Undo",function(){if(!lastDeleted)return;
 if(notes.some(function(n){return n.id===lastDeleted.note.id})){lastDeleted=null;return}
-notes.splice(Math.min(lastDeleted.index,notes.length),0,lastDeleted.note);lastDeleted=null;save();render();toast("Note restored.")},true)}
+notes.splice(Math.min(lastDeleted.index,notes.length),0,lastDeleted.note);lastDeleted=null;save();render();toast("Note restored.")},true)};
+var el=$("note-"+id);
+if(el&&!prefersReducedMotion){el.classList.add("note-exit");setTimeout(finish,180)}else{finish()}}
 function delNote(id){var n=noteById(id);if(!n)return;
 confirmDlg("Delete this note?","“"+n.title+"” will be removed from your brain. You can undo it straight after, from the toast that appears.","Delete note",function(){doDelete(id)})}
 function openEdit(id){var n=noteById(id);if(!n)return;editingId=id;modalOpener=document.activeElement;$("editTitle").value=n.title;$("editBody").value=n.body;$("editProject").value=n.project;var ec=$("editClient");ec.innerHTML=clientOptions(true);ec.value=n.client||"";$("editTags").value=n.tags.join(", ");clearErr($("editBody"),$("editErr"));$("editModal").classList.add("open");$("editTitle").focus()}
