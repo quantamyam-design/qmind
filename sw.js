@@ -3,7 +3,7 @@
    the shell (page + manifest + icons) is enough to open and use QMind
    offline after the first visit. Google Fonts are left to the network;
    offline the page falls back to system fonts. Bump CACHE when the shell changes. */
-var CACHE = "qmind-v2";
+var CACHE = "qmind-v3"; /* v3 — skill-hunt apply, 2 Dec 2026: index.html changed, so installed users get the new shell on the next visit. */
 var SHELL = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-512-maskable.png"];
 
 self.addEventListener("install", function (e) {
